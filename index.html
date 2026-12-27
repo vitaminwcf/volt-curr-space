@@ -444,9 +444,20 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 </style>
 <style>
 /* Keep the terminal artwork stationary and outside the serial data stream. */
-#serial #screen{--terminal-height:clamp(245px,33vh,520px);height:var(--terminal-height);isolation:isolate}
+/* 两组工具共用一个网格单元，按较高的一组预留换行空间。 */
+#serial .viewTools{display:grid;max-width:100%;min-width:0}
+#serial .viewTools .tools{grid-area:1/1;justify-self:end;min-width:0}
+#serial .viewTools .tools[hidden]{display:flex!important;visibility:hidden}
+@media(max-width:760px){#serial .viewTools{width:100%}}
+#serial .console{--terminal-height:clamp(245px,33vh,520px)}
+#serial #screen,#serial #wave{height:var(--terminal-height);box-sizing:border-box}
+#serial #screen{isolation:isolate}
+#serial #wave:not([hidden]){display:flex;flex-direction:column;overflow:auto}
+#serial #wave .chart{flex:1 0 112px}
+#serial #wave #traces{position:absolute;inset:0;height:100%}
+#serial #wave .waveInfo,#serial #channels,#serial #historyBar{flex:none}
 @media(min-width:1001px) and (max-height:880px){
-  #serial #screen{--terminal-height:clamp(160px,calc(100dvh - 510px),320px)}
+  #serial .console{--terminal-height:clamp(160px,calc(100vh - 510px),320px)}
 }
 #serial .vc-pixel-layer{position:sticky;top:0;height:0;pointer-events:none;user-select:none;z-index:-1}
 #serial .vc-pixel-field{height:var(--terminal-height);display:grid;place-items:center;position:relative;opacity:.78;transition:opacity .22s}
@@ -676,24 +687,26 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
         <button id="waveView" aria-controls="wave" aria-pressed="false">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>实时波形</button>
       </div>
-      <div id="logTools" class="tools">
-        <select id="display" name="display" aria-label="接收格式">
-          <option value="utf-8">UTF-8</option><option value="gbk">GBK</option><option value="hex">HEX</option>
-        </select>
-        <label><input id="stamp" type="checkbox" checked>时间戳</label>
-        <label><input id="follow" type="checkbox" checked>自动滚动</label>
-        <button id="pause" aria-pressed="false">暂停显示</button>
-      </div>
-      <div id="waveTools" class="tools" hidden>
-        <select id="protocol" aria-label="波形协议" title="选择与设备一致的输出协议">
-          <option value="text">FireWater 文本</option>
-          <option value="binary">JustFloat 二进制</option>
-        </select>
-        <select id="span" aria-label="显示点数" title="横轴显示点数">
-          <option value="100">100 点</option><option value="300" selected>300 点</option>
-          <option value="1000">1000 点</option><option value="4096">4096 点</option>
-        </select>
-        <button id="hold" aria-pressed="false" disabled>暂停波形</button>
+      <div class="viewTools">
+        <div id="logTools" class="tools">
+          <select id="display" name="display" aria-label="接收格式">
+            <option value="utf-8">UTF-8</option><option value="gbk">GBK</option><option value="hex">HEX</option>
+          </select>
+          <label><input id="stamp" type="checkbox" checked>时间戳</label>
+          <label><input id="follow" type="checkbox" checked>自动滚动</label>
+          <button id="pause" aria-pressed="false">暂停显示</button>
+        </div>
+        <div id="waveTools" class="tools" hidden>
+          <select id="protocol" aria-label="波形协议" title="选择与设备一致的输出协议">
+            <option value="text">FireWater 文本</option>
+            <option value="binary">JustFloat 二进制</option>
+          </select>
+          <select id="span" aria-label="显示点数" title="横轴显示点数">
+            <option value="100">100 点</option><option value="300" selected>300 点</option>
+            <option value="1000">1000 点</option><option value="4096">4096 点</option>
+          </select>
+          <button id="hold" aria-pressed="false" disabled>暂停波形</button>
+        </div>
       </div>
     </div>
     <div id="wave" hidden>
@@ -753,7 +766,6 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
     </div>
   </form>
   </div>
-  <div class="serial-foot"><span>刷新后记录会清空</span></div>
 <dialog id="guide" aria-labelledby="guide-title">
   <div class="help-title"><h2 id="guide-title">连接帮助</h2><button id="close" class="round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
   <ol>
