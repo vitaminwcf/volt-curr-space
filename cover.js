@@ -118,7 +118,8 @@
         const slope=height>width ? .78 : 1.22;
         const count=Math.min(46,Math.max(10,Math.round((width+slope*height)/(compact?64:86))));
         field.style.setProperty("--angle",-Math.atan2(1,slope)+"rad");
-        field.replaceChildren(...Array.from({length:count},(_,i)=>meteor(i,count,width,height,slope,compact)));
+        field.textContent="";
+        field.append(...Array.from({length:count},(_,i)=>meteor(i,count,width,height,slope,compact)));
       }
       if(study)return;
       const clearings=[

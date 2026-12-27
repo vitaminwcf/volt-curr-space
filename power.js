@@ -10,7 +10,7 @@ const powerLab=(()=>{
     const rows=labControls[id];
     if(!rows)return "";
     return '<div class="power-tools">'+rows.map(([k,title,min,max,step,val,unit])=>
-      '<label>'+title+' <output for="param-'+k+'">'+val+unit+'</output><input type="range" id="param-'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"></label>').join("")+
+      '<label for="param-'+k+'">'+title+' <output for="param-'+k+'">'+val+unit+'</output><input type="range" id="param-'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"></label>').join("")+
       '<div class="power-numbers"></div><div class="power-detail"></div></div>';
   }
   function computeBuck(D,R){

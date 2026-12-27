@@ -218,7 +218,7 @@ function read(host,n,topic,all){
   return ()=>{input.value=state[j];out.textContent=state[j]+" "+u;input.setAttribute("aria-valuetext",out.textContent)};
  });
  function update(){controls.forEach(fn=>fn());fig.innerHTML=x.render(state)}
- function reset(){state=x.params.map(a=>a.at(-1));update()}
+ function reset(){state=x.params.map(a=>a[a.length-1]);update()}
  lab.querySelector(".mp-head button").onclick=reset;reset();
 }
 return {register,menu,read};
