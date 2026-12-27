@@ -117,11 +117,11 @@
 #serial .modes button{border-radius:9px;min-height:40px;padding:0 13px;gap:8px;font-weight:600;color:var(--dim)}
 #serial .modes button[aria-pressed=true]{color:var(--rx);background:var(--selected)}
 #serial .console button:enabled:hover{color:var(--rx)}
-#serial #hold[aria-pressed=true],#serial #demo[aria-pressed=true]{color:var(--alert)}
+#serial #hold[aria-pressed=true]{color:var(--alert)}
 #serial .waveInfo,#serial .history{justify-content:space-between;gap:12px;font-size:13px;color:var(--dim);min-height:44px;margin:0 20px}
-#serial #demo{color:var(--rx);min-height:44px;white-space:nowrap}
 #serial .chart{position:relative;margin:0 12px}
 #serial #traces{display:block;width:100%;height:clamp(235px,30vh,480px);cursor:crosshair;touch-action:pan-y}
+#serial #waveHint[hidden]{display:none}
 #serial #waveHint{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;color:var(--ink);font-size:14px;white-space:pre-line;line-height:2;text-shadow:0 0 6px var(--surface)}
 #serial #channels{margin:0 20px;flex-wrap:wrap;gap:0 20px;padding-block:4px 8px}
 #serial #channels label{font:14px var(--mono);gap:7px;min-height:44px;cursor:pointer;color:var(--trace)}

@@ -1,7 +1,7 @@
 "use strict";
 
 // A stream read may contain part of a frame or many frames. Decode before
-// display throttling and keep transmission, demonstration and acquisition separate.
+// display throttling and keep transmission and acquisition separate.
 (() => {
   const $ = id => document.getElementById(id);
   const capacity = 4096;
@@ -95,9 +95,9 @@
   }
   let palette=readPalette();
   const muted = new Set();
-  let inputs, feedText, feedBinary, frozen, example, timer;
+  let inputs, feedText, feedBinary, frozen;
   let shown=false, active=false, cursor=null, geometry=null, pending=0;
-  const series = () => frozen || example || inputs[$("protocol").value];
+  const series = () => frozen || inputs[$("protocol").value];
   function reset() {
     inputs = {text:new Samples(),binary:new Samples()};
     feedText = textStream(inputs.text);
@@ -122,7 +122,6 @@
   }
   function toggleView(wave) {
     shown=wave;
-    if (!wave && example) stopExample();
     for (const id of ["wave","waveTools","waveActions"]) $(id).hidden=!wave;
     for (const id of ["screen","logTools","logActions","trim"]) $(id).hidden=wave;
     $("waveView").setAttribute("aria-pressed",String(wave));
@@ -130,32 +129,6 @@
     if (wave) draw();
     else serialConsole.refresh();
   }
-  function stopExample() {
-    clearInterval(timer);
-    example=null;
-    $("demo").textContent="演示波形";
-    $("demo").setAttribute("aria-pressed","false");
-    $("protocol").disabled=false;
-    resetView();
-  }
-  function simulate(count) {
-    for (let n=0;n<count;n++) {
-      const t=example.total*Math.PI/60;
-      example.push([Math.sin(t),0.68*Math.sin(t-Math.PI/3),0.43*Math.cos(2*t)]);
-    }
-    if (!frozen) schedule();
-  }
-  $("demo").onclick=()=>{
-    if (active) return;
-    if (example) { stopExample(); return; }
-    example=new Samples();
-    $("demo").textContent="结束演示";
-    $("demo").setAttribute("aria-pressed","true");
-    $("protocol").disabled=true;
-    resetView();
-    simulate(300);
-    timer=setInterval(()=>{if(serialConsole.visible)simulate(3)},50);
-  };
   $("hold").onclick=()=>{
     if (frozen) frozen=null;
     else frozen=series().snapshot();
@@ -165,7 +138,7 @@
     $("offset").value=0;
     draw(true);
   };
-  $("resetData").onclick=()=>{ if (!example) reset(); };
+  $("resetData").onclick=()=>{ reset(); };
   $("logView").onclick=()=>toggleView(false);
   $("waveView").onclick=()=>toggleView(true);
   $("protocol").onchange=resetView;
@@ -181,7 +154,7 @@
     }
     const url=URL.createObjectURL(new Blob(["\uFEFF",lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));
     const a=document.createElement("a");
-    a.download=(example?"volt-demo-":"volt-samples-")+Date.now()+".csv";
+    a.download="volt-samples-"+Date.now()+".csv";
     a.href=url;
     a.click();
     setTimeout(()=>URL.revokeObjectURL(url),10000);
@@ -231,8 +204,8 @@
     const selected=cursor===null ? end-1 : Math.min(end-1, Math.max(start,start+Math.round(cursor*(span-1))));
     $("hold").disabled=!available;
     $("saveData").disabled=!available;
-    $("resetData").disabled=!!example || !(available || data.invalid);
-    const status=example?"演示数据":active?"串口接收":"未连接";
+    $("resetData").disabled=!(available || data.invalid);
+    const status=active?"串口接收":"未连接";
     $("traceInfo").textContent=status+(frozen?" · 已暂停":"")+" · "+data.width+" 路 · "+
       (cursor!==null && available?"读数 #"+(selected+1):data.total+" 点")+
       (data.invalid?" · 跳过 "+data.invalid+" 帧":"");
@@ -254,10 +227,8 @@
       if (v!==undefined) {lo=Math.min(lo,v);hi=Math.max(hi,v)}
     }
     const hint=$("waveHint");
-    hint.hidden=Number.isFinite(lo);
-    if(!hint.hidden) {
-      hint.textContent=available ? "请勾选当前有数据的通道" :
-        ($("protocol").value==="binary"?"等待小端 Float32 数据\n每帧以 00 00 80 7F 结束":"等待串口数值，每行一组\n例如 3.30,1.25,0.86 后加换行");
+    hint.hidden=!available || Number.isFinite(lo);
+    if(!Number.isFinite(lo)) {
       lo=-1;hi=1;
     }
     const pad=(hi-lo)*.10 || Math.abs(hi)*.1 || 1;
@@ -338,7 +309,6 @@
   }).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
   window.addEventListener("resize",schedule);
   if(window.ResizeObserver) new ResizeObserver(schedule).observe(canvas);
-  window.addEventListener("pagehide",()=>{if(example)stopExample()});
   window.voltScope={
     redraw(){
       palette=readPalette();
@@ -351,8 +321,6 @@
     },
     connection(state) {
       active=state!=="idle";
-      $("demo").hidden=active;
-      if (active && example) stopExample();
       if (state==="connected") reset();
       schedule();
     }
