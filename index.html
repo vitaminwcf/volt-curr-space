@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="./vc-tab.svg?v=space1">
 <meta name="theme-color" content="#0e1020">
 <title>Volt Curr Space</title>
-<link rel="preload" href="./cover.js?v=aurora1" as="script">
+<link rel="preload" href="./cover.js?v=aurora2" as="script">
 <meta name="description" content="我的电力电子学习手记。从电路基础器件到电能变换、通信协议与无线充电，配有在线串口助手和 PID Lab。用波形、计算例题与交互实验读懂电路。">
 <script>
 (() => {
@@ -167,7 +167,14 @@ html:not([data-section="serial"]) #help,html[data-section="serial"] .find{displa
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
 .entry{gap:18px;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);transition:border-color .14s,background-color .14s,opacity .1s}
 .icon{width:54px;height:54px;justify-content:center;flex:none;border-radius:16px;background:var(--soft);color:var(--accent)}
-.grid>.entry:nth-child(even) .icon{background:var(--sky-soft);color:var(--sky)}
+.grid>.entry:nth-child(even) .icon{background-color:var(--sky-soft);color:var(--sky)}
+.grid>.entry .icon{
+  background-image:linear-gradient(145deg,#ffffff12,transparent 60%,#00000008);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 12%,transparent)
+}
+.grid>.entry .icon svg{width:60%;height:60%;max-width:32px;max-height:32px}
+.grid>.entry .icon .detail{stroke:var(--sky)}
+.grid>.entry:nth-child(even) .icon .detail{stroke:var(--accent)}
 .grid>.entry:nth-child(even):hover{border-color:var(--sky)}
 .grid>.entry:nth-child(even):hover .meta{color:var(--sky)}
 .entry strong{font-size:20px;letter-spacing:-.025em;line-height:1.4}
@@ -895,7 +902,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 </template>
 <script src="./serial.js?v=clean13"></script>
 <script src="./wave.js?v=live1"></script>
-<script src="./power.js?v=1"></script>
+<script src="./power.js?v=audit1227"></script>
 <script src="./dc-chapter.js?v=1"></script>
 <script src="./circuits.js?v=dc9"></script>
 <script src="./models.js?v=fsbb2"></script>
@@ -903,10 +910,10 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <script src="./workbench.js?v=warm3"></script>
 <script src="./lcc-design.js?v=clean12"></script>
 <script src="./wireless.js?v=a11y1"></script>
-<script src="./protocols.js?v=warm3"></script>
+<script src="./protocols.js?v=audit1227"></script>
 <script src="./components.js?v=devices4"></script>
 <script src="./switching.js?v=space1"></script>
-<script src="./modern.js?v=space1"></script>
+<script src="./modern.js?v=audit1227"></script>
 <script src="./power-devices.js?v=clean12"></script>
 <script>
 const $ = selector => document.querySelector(selector);
@@ -1529,10 +1536,10 @@ addNote("inverter","svpwm","SVPWM 空间矢量脉宽调制","三相逆变桥只�
 <div class="drawing-head"><strong>空间矢量合成</strong><div class="phase-select"><button type="button" class="sv-play" aria-pressed="false">播放旋转</button><button type="button" class="sv-reset">恢复默认</button></div></div>
 <div class="sv-grid"><svg class="sv-plane" viewBox="0 0 360 305" role="img" aria-label="六个基本矢量、线性区内切圆及参考矢量"></svg>
 <div class="sv-controls">
-<label>电角度 θ <output></output><input type="range" min="0" max="359" value="30"></label>
-<label>参考相电压峰值 <output></output><input type="range" min="0" max="173.2" step="0.1" value="150"></label>
-<label>直流母线电压 <output></output><input type="range" min="24" max="800" step="1" value="300"></label>
-<label>开关频率 <output></output><input type="range" min="1" max="40" step="1" value="10"></label>
+<label>电角度 θ <output></output><input aria-label="电角度 θ" type="range" min="0" max="359" value="30"></label>
+<label>参考相电压峰值 <output></output><input aria-label="参考相电压峰值" type="range" min="0" max="173.2" step="0.1" value="150"></label>
+<label>直流母线电压 <output></output><input aria-label="直流母线电压" type="range" min="24" max="800" step="1" value="300"></label>
+<label>开关频率 <output></output><input aria-label="开关频率" type="range" min="1" max="40" step="1" value="10"></label>
 <small class="sv-hint"></small></div></div>
 <small>橙色箭头为参考矢量，粗实线和虚线为加权分量，虚线圆为线性调制上限。</small>
 <div class="sv-info"></div><div class="sv-time"></div>
@@ -1701,19 +1708,56 @@ function listLink(note,includeGroup=false){
   return link;
 }
 // All topic symbols share the same 3–21 drawing bounds in the 24 × 24 viewBox.
+// Each symbol has a main stroke and a contrasting signal or detail.
 const symbols={
-  pwm:"M2 18h2V6h2v12h3V6h6v12h3V6h2v12h2",
-  soft:"M2 5h4c6 0 5 14 11 14h5M2 19h4c6 0 5-14 11-14h5M12 3v2m0 14v2",
-  methods:"M3 12h18M12 3v18M3 12Q7 -3 12 12T21 12",
-  dynamics:"M3 3v18h18 M4 19C7 19 6 3 10 4S13 14 16 10Q18 8 21 9",
-  "power-devices":"M3 3h18v13H3z M7 16v5m5-5v5m5-5v5 M13 5.5l-5 5h5l-2 3 5-5h-5z",
-  devices:"M3 6h2.25a2.25 3 0 0 1 4.5 0 2.25 3 0 0 1 4.5 0 2.25 3 0 0 1 4.5 0H21 M3 12h3l2-2.5 4 5 4-5 2 2.5h3 M3 18.5h7m0-2.5v5m4-5v5m0-2.5h7",
-  ac:"M3 8Q5.25 -2 7.5 8T12 8T16.5 8T21 8 M3 17h18 M3 21h4m3 0h4m3 0h4",
-  inverter:"M3 3h18 M3 7h4m3 0h4m3 0h4 M3 16Q5.25 6 7.5 16T12 16T16.5 16T21 16",
-  dc:"M3 21h3V3h6v18h6V3h3",
-  "ac-ac":"M3 7q2.25-8 4.5 0t4.5 0 4.5 0 4.5 0 M3 17q4.5-8 9 0t9 0",
-  protocols:"M3 7h18l-4-4 M21 17H3l4 4 M3 12h4m3 0h4m3 0h4",
-  wireless:"M12 13v8 M9 16a5 5 0 1 1 6 0 M6.6 19.2a9 9 0 1 1 10.8 0"
+  devices:[
+    "M3 9h4a3 4 0 0 1 6 0 3 4 0 0 1 6 0 3 4 0 0 1 6 0h4M3 23h10m0-4v8m6-8v8m0-4h10",
+    "M3 16h4l2-2.6 4 5.2 5-5.2 4 5.2 2-2.6h5"
+  ],
+  "power-devices":[
+    "M9 8V5q0-2 2-2h10q2 0 2 2v3M16 5.5h.01M8 8h16q2 0 2 2v10q0 2-2 2H8q-2 0-2-2V10q0-2 2-2ZM10 22v7m6-7v7m6-7v7",
+    "M18 11l-6 5h7l-5 4"
+  ],
+  ac:[
+    "M3 8c4-14 9 14 13 0M15 22h14m-14 5h3m3 0h3m3 0h2",
+    "M3 27L29 5"
+  ],
+  inverter:[
+    "M3 6h14M3 11h3m3 0h3m3 0h2M16 24c4-14 9 14 13 0",
+    "M3 27L29 5"
+  ],
+  dc:[
+    "M3 6h14M3 11h3m3 0h3m3 0h2M15 22h14m-14 5h3m3 0h3m3 0h2",
+    "M3 27L29 5"
+  ],
+  "ac-ac":[
+    "M3 8c4-14 9 14 13 0M16 24c4-14 9 14 13 0",
+    "M3 27L29 5"
+  ],
+  pwm:[
+    "M2 26h2V15h4v11h4V15h8v11h4V15h4v11h2",
+    "M3 10h2c5 0 6-6 11-6s6 6 11 6h2"
+  ],
+  soft:[
+    "M3 6h4q5 0 7 7m4 6q2 7 7 7h4M16 13a3 3 0 1 0 .01 0",
+    "M3 26h4q5 0 7-7m4-6q2-7 7-7h4M16 4v3m0 18v3"
+  ],
+  methods:[
+    "M4 16a12 12 0 1 0 24 0 12 12 0 1 0-24 0M16 16l7-8m-5 0h5v5",
+    "M2 16h28M16 2v28"
+  ],
+  dynamics:[
+    "M3 25h3C10 25 9 5 14 5s4 13 9 13q3 0 5-5",
+    "M3 4v24h26M7 13h2m5 0h2m5 0h2m4 0h2"
+  ],
+  wireless:[
+    "M18 8l-8 10h6l-2 6 8-10h-6Z",
+    "M7 6a13 13 0 0 0 0 20M25 6a13 13 0 0 1 0 20M10 10a8 8 0 0 0 0 12M22 10a8 8 0 0 1 0 12"
+  ],
+  protocols:[
+    "M4 9h24l-5-5M28 9l-5 5M28 23H4l5 5M4 23l5-5",
+    "M11 15v2m5-4v6m5-4v2"
+  ]
 };
 function directory(){
   $(".summary").textContent=topics.length+" 个主题 · "+chapters.length+" 篇笔记";
@@ -1721,7 +1765,9 @@ function directory(){
     const link=document.createElement("a");
     link.className="entry";
     link.href="#"+topic.id;
-    link.innerHTML='<span class="icon"><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[topic.key]+'"/></svg></span>'+
+    const [shape,detail]=symbols[topic.key];
+    link.innerHTML='<span class="icon" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" stroke="currentColor" fill="none" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">'+
+      '<path d="'+shape+'"/><path class="detail" d="'+detail+'"/></svg></span>'+
       '<div class="copy"><strong>'+topic.group+'</strong><p>'+topic.intro+'</p></div>'+
       '<span class="meta">'+topic.notes.length+' 篇</span>';
     $(".grid").append(link);
@@ -1813,7 +1859,7 @@ function readNote(note){
     (note.id==="note-topologies"?wirelessLab.render():"")+
     (note.id==="note-opamp"?protocolLab.panel(protocolLab.opamp):"")+
     (note.id==="note-inductor"?'<img class="photo" src="coil.jpg" alt="铜线绕制的环形电感">':"")+
-    note.body.replaceAll("h3>","h2>")+'<a class="next" href="#'+(next||back).id+'">'+
+    note.body.replace(/h3>/g,"h2>")+'<a class="next" href="#'+(next||back).id+'">'+
     (next?"下一篇 · "+next.title+(device?"":" →"):dc?"返回 FSBB 电路 →":"返回"+topic.group+"目录")+'</a>';
   if(note.switching)return switchingNotes.mount(article,note,chapters);
   if(note.id==="note-topologies")wirelessLab.bind(article);
@@ -1846,28 +1892,31 @@ function readNote(note){
   }
 }
 const search=$("#search");
-function normalizeTerm(value){
+function normalizeTerm(value,formula=false){
   return value.toLowerCase().normalize("NFKC").replace(/ć/g,"c").replace(/一线总线|单总线/g,"1wire").replace(/以太网/g,"ethernet").replace(/蓝牙/g,"ble")
     .replace(/无线电能传输|wpt/g,"无线充电").replace(/超电(?!容)/g,"超级电容")
     .replace(/米勒电容/g,"米勒平台").replace(/mos\s*管/g,"mosfet").replace(/电力\s*mosfet/g,"电力mosfet")
     .replace(/(?:零欧姆?|(?<![\d.])0\s*(?:ω|欧姆?|ohms?|r\b))\s*(?:电阻)?/g,"0ω")
     .replace(/pn\s*结/g,"pn结").replace(/元器件基础|基础元器件/g,"电路基础器件")
-    .replace(/[‐‑–—-]/g,"").replace(/μ|µ/g,"u");
+    .replace(/[‐‑–—−-]/g,formula?"-":"").replace(/μ|µ/g,"u");
 }
 function searchNotes(){
-  const words=normalizeTerm(search.value).trim().split(/\s+/);
+  const formula=/[=\/]/.test(search.value);
+  const words=normalizeTerm(search.value,formula).trim().split(/\s+/);
   const list=$("#results");
-  list.replaceChildren();
+  list.textContent="";
   const matches=[];
   const candidates=search.value.trim()?[...chapters,serialTool,pidTool]:chapters;
   for(const note of candidates){
     const text=normalizeTerm(note.group+note.title+note.intro+note.body.replace(/<[^>]+>/g,"")+
       (note.id==="note-topologies"?" 交互演示 拓扑比较 补偿电路 串串 串并 并串 并并 双边LCC 选型 调谐":"")+
-      (note.id==="note-fsbb"?" 交互演示 调参 开关信号 四开关升降压 拓扑 电感电流":""));
-    if(words.every(word=>text.includes(word)))matches.push(note);
+      (note.id==="note-fsbb"?" 交互演示 调参 开关信号 四开关升降压 拓扑 电感电流":""),formula);
+    // Formulae in the notes use typographic minus signs and spaced operators.
+    const compact=formula && text.replace(/\s+/g,"");
+    if(words.every(word=>text.includes(word)||(formula&&compact.includes(word))))matches.push(note);
   }
   // Prefer dedicated lessons over incidental mentions in a formula or example.
-  const inTitle=note=>Number(words.every(w=>normalizeTerm(note.title).includes(w)));
+  const inTitle=note=>Number(words.every(w=>normalizeTerm(note.title,formula).includes(w)));
   if(search.value.trim())matches.sort((a,b)=>inTitle(b)-inTitle(a));
   for(const note of matches)list.append(listLink(note,true));
   if(!list.children.length) list.textContent="没有匹配的笔记，试试“整流”或“谐振”。";
@@ -2147,7 +2196,7 @@ function route(){
     (article.querySelector(".gallery .dc-nav [aria-current],.bus-tabs [aria-current]")||article.querySelector(".back")).focus({preventScroll:true});
     return;
   }
-  article.replaceChildren();
+  article.textContent="";
   // Old note bookmarks should still land on the directory.
   if(!disposePID||buck){disposePID?.();disposePID=mountPID(pidHost,buck)}
   const target=id==="pid"?"pid":id==="serial"||id==="wave"?"serial":
@@ -2184,7 +2233,7 @@ addEventListener("blur",()=>{holding=false;cancelAlignment()});
 
 route();
 </script>
-<script src="./cover.js?v=aurora1"></script>
+<script src="./cover.js?v=aurora2"></script>
 <script>
   document.getElementById("home").dispatchEvent(new Event("orbit-ready"));
 </script>
