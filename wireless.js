@@ -115,8 +115,8 @@ const wirelessLab=(()=>{
       '<div class="wp-panel"><div class="wp-head"><strong></strong><span></span></div>'+
       '<div class="wp-diagram"></div><div class="wp-formula"></div>'+
       '<div class="wp-given"></div>'+
-      '<div class="wp-controls"><label>耦合系数 k <output for="wp-k"></output><input id="wp-k" type="range" min=".1" max=".4" step=".01" value=".2"></label>'+
-      '<label>交流负载 R <output for="wp-r"></output><input id="wp-r" type="range" min="4" max="20" step=".5" value="8"></label></div>'+
+      '<div class="wp-controls"><label for="wp-k">耦合系数 k <output for="wp-k"></output><input aria-label="耦合系数 k" id="wp-k" type="range" min=".1" max=".4" step=".01" value=".2"></label>'+
+      '<label for="wp-r">交流负载 R <output for="wp-r"></output><input aria-label="交流负载 R" id="wp-r" type="range" min="4" max="20" step=".5" value="8"></label></div>'+
       '<div class="wp-switch"><label><input id="wp-loss" type="checkbox">每只线圈串入 0.15 Ω</label><button type="button">重置参数 ↺</button></div>'+
       '<div class="wp-meters" aria-live="polite"></div></div>'+
       '<div class="wp-hint"></div>'+
