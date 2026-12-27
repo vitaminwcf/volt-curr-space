@@ -161,13 +161,27 @@
   }
 
   // A single transient canvas keeps repeated clicks bounded and leaves hit testing alone.
+  const vortexThemes={
+    dark:{
+      haze:[[0,"#020317"],[.21,"#090720f7"],[.4,"#201151c9"],[.74,"#48339934"],[1,"#34217200"]],
+      disk:[[0,"#070619"],[.19,"#352985"],[.27,"#947bffac"],[.45,"#5744ec54"],[1,"#30259b00"]],
+      core:[[0,"#000009"],[.46,"#02010b"],[.5,"#16104a"],[.535,"#e1f7ff"],[.56,"#89baffcc"],[.66,"#784bff73"],[1,"#5839b700"]],
+      stars:["#d5faff","#5bcdff","#ac8aff"],arc:"#edffff",glow:"#62e8ff",blur:6,blend:"lighter",opacity:1
+    },
+    light:{
+      haze:[[0,"#282032"],[.2,"#564361ed"],[.38,"#947ca76e"],[.68,"#c5a4b32a"],[1,"#ecdbc400"]],
+      disk:[[0,"#403346"],[.19,"#997385"],[.27,"#ffdfacca"],[.48,"#ebbc8955"],[1,"#c4a79800"]],
+      core:[[0,"#181522"],[.45,"#241d2e"],[.5,"#634357"],[.535,"#fff9dd"],[.57,"#ffcd87ed"],[.72,"#f5ae634d"],[1,"#ecb78700"]],
+      stars:["#fff8dd","#246878","#714790"],arc:"#fffbed",glow:"#e49b4f",blur:4,blend:"source-over",opacity:1.27
+    }
+  };
   function installVortex(home,events=home){
     const layer=document.createElement("canvas");
     layer.setAttribute("aria-hidden","true");
     layer.style.cssText="position:absolute;z-index:4;pointer-events:none;user-select:none";
     const g=layer.getContext("2d");
     if(!g)return;
-    let frame=0,start=0,unit=1,down=null,dark=true;
+    let frame=0,start=0,unit=1,down=null;
     const clamp=x=>Math.max(0,Math.min(1,x));
     const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
     const streams=Array.from({length:156},(_,i)=>({
@@ -204,6 +218,7 @@
     function draw(now){
       const t=clamp((now-start)/1450);
       if(t>=1||document.hidden||motion.matches||!home.getClientRects().length)return stop();
+      const palette=vortexThemes[document.documentElement.dataset.theme]||vortexThemes.light;
       attract(t);
       const grow=1-(1-clamp(t/.29))**3,collapse=smooth((t-.64)/.36);
       const fade=smooth(t/.075)*(1-smooth((t-.77)/.23));
@@ -218,18 +233,18 @@
         g.fillStyle=paint;g.fillRect(-r,-r,2*r,2*r);
       }
       g.globalAlpha=fade;
-      halo(154,[[0,"#020317"],[.21,"#090720f7"],[.4,dark?"#201151c9":"#3c266fad"],[.74,"#48339934"],[1,"#34217200"]]);
+      halo(154,palette.haze);
       g.save();
       g.scale(1,.71);
-      halo(156,[[0,"#070619"],[.19,"#352985"],[.27,"#947bffac"],[.45,"#5744ec54"],[1,"#30259b00"]]);
-      g.globalCompositeOperation=dark?"lighter":"source-over";
+      halo(156,palette.disk);
+      g.globalCompositeOperation=palette.blend;
       g.lineCap="round";
       // Inward flow winds more tightly near the circular photon ring.
       for(const s of streams){
         const head=(s.phase+t*(1.36+s.weight*.28))%1;
         const length=.045+.26*s.weight;
         const alpha=fade*smooth(head/.22)*(1-smooth((head-.88)/.12));
-        const color=s.weight>.86?"#d5faff":s.drift<0?"#5bcdff":"#ac8aff";
+        const color=palette.stars[s.weight>.86?0:s.drift<0?1:2];
         g.strokeStyle=color;
         g.beginPath();
         for(let k=0;k<=14;k++){
@@ -239,7 +254,7 @@
           const x=r*Math.cos(a),y=r*Math.sin(a);
           if(!k)g.moveTo(x,y);else g.lineTo(x,y);
           if(k===14){
-            g.globalAlpha=alpha*(.12+.32*s.weight);
+            g.globalAlpha=alpha*(.12+.32*s.weight)*palette.opacity;
             g.lineWidth=.45+s.weight*.88;g.stroke();
             g.globalAlpha=alpha*.8;
             g.fillStyle=color;g.beginPath();g.arc(x,y,.45+s.weight*.85,0,tau);g.fill();
@@ -248,10 +263,10 @@
       }
       g.restore();
       g.globalAlpha=fade;
-      halo(56,[[0,"#000009"],[.46,"#02010b"],[.5,"#16104a"],[.535,"#e1f7ff"],[.56,"#89baffcc"],[.66,"#784bff73"],[1,"#5839b700"]]);
+      halo(56,palette.core);
       const angle=t*6;
       g.beginPath();g.arc(0,0,30,angle,angle+1.65);
-      g.strokeStyle="#edffff";g.lineWidth=1.8;g.shadowColor="#62e8ff";g.shadowBlur=6*unit;g.stroke();g.shadowBlur=0;
+      g.strokeStyle=palette.arc;g.lineWidth=1.8;g.shadowColor=palette.glow;g.shadowBlur=palette.blur*unit;g.stroke();g.shadowBlur=0;
       frame=requestAnimationFrame(draw);
     }
     events.addEventListener("pointerdown",e=>{
@@ -284,7 +299,7 @@
       layer.style.width=layer.style.height=size+"px";
       layer.style.left=(e.clientX-rect.left-size/2)+"px";
       layer.style.top=(e.clientY-rect.top-size/2)+"px";
-      dark=document.documentElement.dataset.theme==="dark";
+
       home.append(layer);
       start=performance.now();frame=requestAnimationFrame(draw);
     });
