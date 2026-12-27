@@ -2,7 +2,7 @@
   "use strict";
   // Project a helical winding in the same inclined plane as the orbit.
   const tau=2*Math.PI, slope=-.21, ca=Math.cos(slope),sa=Math.sin(slope);
-  const turns=88, ct=208/303,st=Math.sqrt(1-ct*ct);
+  const turns=76, ct=208/303,st=Math.sqrt(1-ct*ct);
   const strand=Array.from({length:49},(_,j)=>{
     const u=tau*j/48, a=174+76*Math.cos(u), t=u/turns;
     return [a*Math.cos(t),a*Math.sin(t),76*Math.sin(u)];
@@ -12,26 +12,31 @@
     ctx.save();
     ctx.translate(330,250);
     ctx.rotate(slope);
-    ctx.scale(.49,.49);
+    ctx.scale(.55,.55);
     const glow=ctx.createRadialGradient(0,0,8,0,0,335);
-    glow.addColorStop(0,dark?"#92dfff40":"#8b78dd28");
-    glow.addColorStop(.52,dark?"#8052ff33":"#9873cf15");
+    glow.addColorStop(0,dark?"#67eaff58":"#8b78dd28");
+    glow.addColorStop(.52,dark?"#704aff50":"#9873cf15");
     glow.addColorStop(1,"transparent");
     ctx.fillStyle=glow;ctx.fillRect(-340,-340,680,680);
     const x=231*Math.cos(angle),y=180*Math.sin(angle);
     const wire=ctx.createLinearGradient(-x,-y,x,y);
-    wire.addColorStop(0,dark?"#ba91ff":"#7843b5");
-    wire.addColorStop(.5,dark?"#909eff":"#5952b5");
-    wire.addColorStop(1,dark?"#5aeaff":"#077487");
+    wire.addColorStop(0,dark?"#caa0ff":"#7843b5");
+    wire.addColorStop(.5,dark?"#adbaff":"#5952b5");
+    wire.addColorStop(1,dark?"#6bfbff":"#077487");
     ctx.lineJoin="round";
     ctx.strokeStyle=wire;
     // Circular magnetic field guides surrounding the copper.
     for(let j=0;j<22;j++){
       const u=tau*j/22,r=174+91*Math.cos(u);
       ctx.beginPath();ctx.ellipse(0,-91*st*Math.sin(u),r,ct*r,0,0,tau);
-      ctx.globalAlpha=dark ? .22:.16;ctx.lineWidth=1.2;ctx.stroke();
+      ctx.globalAlpha=dark ? .14:.10;ctx.lineWidth=1.2;ctx.stroke();
     }
-    ctx.fillStyle=dark?"#10132a":"#fff8eb";
+    // Shade the winding from its rear edge to the front rim.
+    const enamel=ctx.createLinearGradient(0,-195,0,195);
+    enamel.addColorStop(0,dark?"#193977":"#cce6ef");
+    enamel.addColorStop(.46,dark?"#0c1236":"#fff7e8");
+    enamel.addColorStop(1,dark?"#382478":"#dacdf5");
+    ctx.fillStyle=enamel;
     // Back to front, without sorting or allocating point arrays per frame.
     const step=tau/turns,phase=angle%step;
     for(let j=0;j<turns;j++){
@@ -42,11 +47,17 @@
         const p=strand[k];
         ctx.lineTo(c*p[0]-s*p[1],ct*(s*p[0]+c*p[1])-st*p[2]);
       }
-      ctx.globalAlpha=dark ? .15:.19;ctx.fill();
-      ctx.globalAlpha=.09;ctx.lineWidth=6;ctx.stroke();
+      ctx.globalAlpha=dark ? .34:.32;ctx.fill();
+      ctx.globalAlpha=dark ? .16 : .09;ctx.lineWidth=7;ctx.stroke();
       const shine=Math.pow(Math.max(0,Math.cos(t-angle)),6);
-      ctx.globalAlpha=.7+.2*shine+.09*s;
-      ctx.lineWidth=2+shine;ctx.stroke();
+      ctx.globalAlpha=.86+.08*shine+.05*s;
+      ctx.lineWidth=2.55+shine;ctx.stroke();
+      if(dark){
+        ctx.strokeStyle="#edffff";
+        ctx.globalAlpha=.14+.66*shine;
+        ctx.lineWidth=1.1;ctx.stroke();
+        ctx.strokeStyle=wire;
+      }
     }
     ctx.globalAlpha=1;
     const flare=ctx.createRadialGradient(x*.78,y*.78,0,x*.78,y*.78,85);
@@ -289,7 +300,7 @@
       const svg=home.querySelector('.parts');
       if(svg){
         const box=svg.getBoundingClientRect(),k=box.width/svg.viewBox.baseVal.width;
-        if(k>0)orbitWell={owner:home,x:(e.clientX-box.left)/k,y:(e.clientY-box.top)/k,radius:radius/k,strength:0};
+        if(k>0)orbitWell={owner:home,x:svg.viewBox.baseVal.x+(e.clientX-box.left)/k,y:(e.clientY-box.top)/k,radius:radius/k,strength:0};
       }
       const pixels=Math.round(size*Math.min(devicePixelRatio||1,2));
       if(layer.width!==pixels||layer.height!==pixels)layer.width=layer.height=pixels;
@@ -381,15 +392,30 @@
   const track=surface.querySelector('.traces');
   const portrait=matchMedia("(max-aspect-ratio:4/5)");
   let tall=false;
+  // Extend the horizontal radii only. Package drawings and the coil stay round.
   function orient(){
     tall=portrait.matches;
-    for(const svg of [parts,track])svg.setAttribute('viewBox',tall?'0 0 580 760':'0 0 760 580');
-    track.firstElementChild.setAttribute('transform',(tall?'translate(290 380) rotate(90) ':'translate(380 290) ')+'rotate('+slope*180/Math.PI+')');
+    const w=surface.clientWidth;
+    const extra=tall||!w?0:Math.max(0,Math.min(126,Math.round(380*(surface.parentElement.parentElement.clientWidth*.96/w-1))));
+    for(const svg of [parts,track]){
+      svg.setAttribute('viewBox',tall?'0 0 580 760':[-extra,0,760+2*extra,580].join(' '));
+      svg.style.width=(100+extra/3.8)+'%';
+      svg.style.left=(-extra/7.6)+'%';
+    }
+    rings[0].rx=207+extra*.45;
+    rings[1].rx=327+extra*.9;
+    rings[1].ry=236-extra*.025;
+    const center=tall?'translate(290 380) rotate(90)':'translate(380 290)';
+    track.innerHTML='<g transform="'+center+' rotate('+slope*180/Math.PI+')">'+rings.map(({rx,ry},i)=>{
+      const shape='<ellipse rx="'+rx+'" ry="'+ry+'" pathLength="1000"';
+      return '<g stroke="var(--'+(i?'r':'c')+'-shade)">'+shape+' stroke-width=".9" opacity=".42"/>'+
+        '<ellipse rx="'+(rx-6)+'" ry="'+(ry-5)+'" stroke-width="1" stroke-dasharray="1 8" opacity=".38"/>'+
+        shape+' class="orbit-flow" stroke-dasharray="36 464" stroke-width="1.65" style="animation-duration:'+(i?42:29)+'s"/>'+
+        shape+' class="orbit-flow" stroke-dasharray=".1 499.9" stroke-width="4" style="animation-duration:'+(i?42:29)+'s"/></g>';
+    }).join('')+'</g>';
     orbitWell=null;
     orbit();
   }
-  track.innerHTML='<g transform="translate(380 290) rotate('+slope*180/Math.PI+')">'+rings.map(({rx,ry})=>
-    '<ellipse rx="'+rx+'" ry="'+ry+'" opacity=".4"/><ellipse rx="'+(rx-8)+'" ry="'+(ry-6)+'" stroke-dasharray="1 10" opacity=".38"/>').join('')+'</g>';
   const hint=document.createElement('span');
   hint.className='orbit-hint';
   hint.setAttribute('aria-hidden','true');
@@ -410,7 +436,7 @@
         if(tall)[x,y]=[580-y,x];
         const delta=orbitWell&&bend(orbitWell,x,y);
         if(delta){x+=delta.x;y+=delta.y}
-        const scale=size*(1+.045*s)*(1-.65*(delta?.pull||0));
+        const scale=size*(.96+.072*s)*(1-.65*(delta?.pull||0));
         el.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+(tilt+5*c).toFixed(2)+') scale('+scale.toFixed(4)+') translate(0 '+(-cy)+')');
       });
     }
@@ -440,6 +466,8 @@
   }
   new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
   portrait.addEventListener('change',orient);
+  if('ResizeObserver' in window)new ResizeObserver(orient).observe(surface.parentElement.parentElement);
+  else window.addEventListener('resize',orient);
   orient();paint();playback();
   surface.addEventListener('pointerover',e=>{
     if(e.pointerType==='mouse' && e.target.matches('.part-hit'))identify(e.target);

@@ -342,7 +342,29 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 @media(max-width:540px){.mp-tabs button,.mp-links a{padding:7px 9px;font-size:13px}.mp-fig dl div{padding:8px;flex-basis:76px}.mp-fig dd{font-size:14px}.mp-fig dt{font-size:12px}.mp-fig svg text{font-weight:500}.mp-links b{flex-basis:100%}}
 </style>
 <style>
-#home{--vx:37%;--vy:36%;--cx:64%;--cy:62%;--hw:43%;--hh:66%}
+#home{--vx:32%;--vy:40%;--cx:68%;--cy:59%;--hw:52%;--hh:70%}
+#home .traces{opacity:.86}
+#home .parts,#home .traces{overflow:visible}
+#home .assembly::before{
+  content:"";position:absolute;inset:12%;pointer-events:none;
+  background:radial-gradient(ellipse at center,var(--blue-halo),var(--violet-halo) 28%,transparent 64%);
+}
+#home .orbit-flow{animation:orbit-flow 36s linear infinite;opacity:.86}
+@keyframes orbit-flow{to{stroke-dashoffset:-1000}}
+#home .board{
+  position:absolute;width:24%;height:auto;left:0;top:47%;transform:translateY(-50%);pointer-events:none;
+  color:var(--r-shade);opacity:.36;mask-image:linear-gradient(90deg,#0006,#000 45%,transparent);
+}
+#home .board.right{left:auto;right:0;top:53%;transform:translateY(-50%) rotate(180deg);color:var(--c-shade)}
+#home .board .signal{stroke-dasharray:24 480;animation:trace-signal 8s linear infinite;stroke-width:2}
+#home .right .signal{animation-delay:-4s}
+@keyframes trace-signal{to{stroke-dashoffset:-504}}
+@media(max-aspect-ratio:7/5){
+  #home .board{width:26%;top:19%;opacity:.27}
+  #home .board.right{top:81%}
+}
+@media(max-aspect-ratio:4/5){#home .board{width:48%;top:14%}#home .board.right{top:86%}}
+@media(prefers-reduced-motion:reduce){#home .orbit-flow,#home .board .signal{animation:none}}
 #home::before{mask-image:radial-gradient(ellipse 58% 65% at center,#000 20%,transparent)}
 #home>.vc-rain{
   --rain-mask:radial-gradient(ellipse var(--art-w) var(--art-h) at var(--art-x) var(--art-y),transparent 54%,#0003 77%,#000),
@@ -431,6 +453,23 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <main id="main"><div id="landing">
 <section class="hero" id="home" aria-label="元器件公转演示">
 <div class="vc-rain" aria-hidden="true"></div>
+<svg class="board" viewBox="0 0 420 560" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+  <g id="pcb-lines">
+    <g opacity=".54" stroke-width="1.2">
+      <path d="M0 75H83L145 137H193M0 90H76L138 152H161M0 130H29L105 206H217L273 150H405"/>
+      <path d="M0 232H51L88 269H154M0 248H45L82 285H120M0 285H28L75 332H191L233 290H335"/>
+      <path d="M0 398H78L129 347H196L238 305H350M0 415H85L136 364H174M0 491H64L110 445H190L254 509H380"/>
+    </g>
+    <path class="signal" pathLength="504" d="M0 130H29L105 206H217L273 150H405"/>
+    <path class="signal" style="animation-duration:11s" pathLength="504" d="M0 398H78L129 347H196L238 305H350"/>
+    <g stroke-width="1.6">
+      <circle cx="198" cy="137" r="5"/><circle cx="164" cy="152" r="3"/>
+      <circle cx="159" cy="269" r="5"/><circle cx="123" cy="285" r="3"/><circle cx="178" cy="364" r="4"/>
+      <path d="M107 68h10m-5-5v10M62 453h10m-5-5v10M194 485h10m-5-5v10"/>
+    </g>
+  </g>
+</svg>
+<svg class="board right" viewBox="0 0 420 560" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><use href="#pcb-lines"/></svg>
 <div class="wrap cover">
   <figure class="coil">
     <div class="assembly">
@@ -1994,7 +2033,7 @@ addEventListener("blur",()=>{holding=false;cancelAlignment()});
 
 route();
 </script>
-<script src="./cover.js?v=orbit-focus"></script>
+<script src="./cover.js?v=aurora1"></script>
 
 </body>
 </html>
