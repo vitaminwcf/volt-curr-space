@@ -271,7 +271,7 @@
     }
     events.addEventListener("pointerdown",e=>{
       if(home===readerSky&&(document.documentElement.classList.contains('on-landing')||
-        e.target.closest('header,dialog,canvas,svg,figure,table,pre,code,p,li,h1,h2,h3,h4,blockquote,.formula,.drawing,.arm-box,.studio,.gallery,[role="slider"],[role="tab"],[draggable="true"]'))){
+        e.target.closest('header,dialog,canvas,svg,figure,table,pre,code,p,li,h1,h2,h3,h4,blockquote,.formula,.drawing,.studio,.gallery,[role="slider"],[role="tab"],[draggable="true"]'))){
         down=null;return;
       }
       down=e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null;
@@ -280,7 +280,7 @@
     events.addEventListener("click",e=>{
       const point=down;down=null;
       if(!point||e.defaultPrevented||motion.matches||e.button!==0||
-        e.target.closest("[data-device],a,button,input,select,textarea,summary,label,dialog,[role=button],[contenteditable],#screen,#wave,#settings,.composer,.console,.views")||
+        e.target.closest("[data-device],#pid .pid-box,#pid .lab-read,#pid details,a,button,input,select,textarea,summary,label,dialog,[role=button],[contenteditable],#screen,#wave,#settings,.composer,.console,.views")||
         Math.hypot(e.clientX-point[0],e.clientY-point[1])>8||window.getSelection()?.isCollapsed===false)return;
       stop();
       const rect=home.getBoundingClientRect(),size=Math.round(.8*Math.min(338,rect.width*.65,rect.height*.63));
