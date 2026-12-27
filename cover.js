@@ -145,6 +145,18 @@
   const study=document.getElementById("study-space");
   if(study)meteorShower(study.querySelector(".vc-rain"),true);
 
+  // Displace the current flight path, never its clock or starting point.
+  let orbitWell=null;
+  function bend(well,x,y){
+    const dx=x-well.x,dy=y-well.y;
+    const distance=Math.hypot(dx,dy)/well.radius;
+    if(distance>=1||!well.strength)return null;
+    const pull=well.strength*(1-distance*distance)**2;
+    const turn=pull*1.25,shrink=1-.94*pull;
+    const c=Math.cos(turn)*shrink,s=Math.sin(turn)*shrink;
+    return {x:dx*(c-1)-dy*s,y:dx*s+dy*(c-1),pull};
+  }
+
   // A single transient canvas keeps repeated clicks bounded and leaves hit testing alone.
   function installVortex(home){
     const layer=document.createElement("canvas");
@@ -161,13 +173,35 @@
       phase:(i*.414214)%1,
       weight:(i*.7548777)%1
     }));
+    let well=null,stars=[];
+    function attract(t){
+      const strength=smooth(t/.46)*(1-smooth((t-.54)/.46));
+      well.strength=strength;
+      if(orbitWell?.owner===home)orbitWell.strength=strength;
+      // CSS translate is independent of the animated transform. Read all
+      // positions before writing, including meteors entering after the click.
+      for(const star of stars){
+        const transform=getComputedStyle(star.el).transform;
+        if(transform==='none'){star.delta=null;continue}
+        const m=new DOMMatrixReadOnly(transform);
+        star.delta=bend(well,m.e,m.f);
+      }
+      for(const {el,delta} of stars){
+        if(delta)el.style.translate=delta.x.toFixed(2)+'px '+delta.y.toFixed(2)+'px';
+        else if(el.style.translate)el.style.translate='';
+      }
+    }
     function stop(){
+      if(orbitWell?.owner===home)orbitWell=null;
+      for(const {el} of stars)el.style.translate='';
+      stars=[];well=null;
       cancelAnimationFrame(frame);frame=0;down=null;
       layer.remove();
     }
     function draw(now){
       const t=clamp((now-start)/1450);
       if(t>=1||document.hidden||motion.matches||!home.getClientRects().length)return stop();
+      attract(t);
       const grow=1-(1-clamp(t/.29))**3,collapse=smooth((t-.64)/.36);
       const fade=smooth(t/.075)*(1-smooth((t-.77)/.23));
       g.setTransform(1,0,0,1,0,0);
@@ -229,6 +263,14 @@
       stop();
       const rect=home.getBoundingClientRect(),size=Math.round(Math.min(338,rect.width*.65,rect.height*.63));
       if(size<1)return;
+      const radius=size*.6;
+      well={x:e.clientX-rect.left,y:e.clientY-rect.top,radius,strength:0};
+      stars=Array.from(home.querySelectorAll('.vc-meteor'),el=>({el,delta:null}));
+      const svg=home.querySelector('.parts');
+      if(svg){
+        const box=svg.getBoundingClientRect(),k=box.width/760;
+        if(k>0)orbitWell={owner:home,x:(e.clientX-box.left)/k,y:(e.clientY-box.top)/k,radius:radius/k,strength:0};
+      }
       const pixels=Math.round(size*Math.min(devicePixelRatio||1,2));
       if(layer.width!==pixels||layer.height!==pixels)layer.width=layer.height=pixels;
       unit=pixels/338;
@@ -241,6 +283,7 @@
     });
     window.addEventListener("hashchange",stop);
     window.addEventListener("pagehide",stop);
+    window.addEventListener("resize",stop);
     document.addEventListener("visibilitychange",stop);
     motion.addEventListener("change",stop);
   }
@@ -333,8 +376,10 @@
       const phase=seconds*tau/period+start;
       nodes.forEach(({el,tilt,cy,size},i)=>{
         const a=phase+tau*i/nodes.length,c=Math.cos(a),s=Math.sin(a);
-        const x=380+rx*c*ca-ry*s*sa,y=290+rx*c*sa+ry*s*ca;
-        const scale=size*(1+.045*s);
+        let x=380+rx*c*ca-ry*s*sa,y=290+rx*c*sa+ry*s*ca;
+        const delta=orbitWell&&bend(orbitWell,x,y);
+        if(delta){x+=delta.x;y+=delta.y}
+        const scale=size*(1+.045*s)*(1-.65*(delta?.pull||0));
         el.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+(tilt+5*c).toFixed(2)+') scale('+scale.toFixed(4)+') translate(0 '+(-cy)+')');
       });
     }
