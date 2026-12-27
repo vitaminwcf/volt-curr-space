@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="./vc-tab.png?v=e1-a1">
 <link rel="icon" type="image/svg+xml" sizes="any" href="./vc-tab.svg?v=e1-a1">
 <meta name="theme-color" content="#0e1020">
-<title>伏光手记 | Volt Curr Notes</title>
+<title>Volt Curr Notes</title>
 <meta name="description" content="我的电力电子学习手记。从电路基础器件到电能变换、通信协议与无线充电，配有在线串口助手和 PID 调参工具。用波形、计算例题与交互实验读懂电路。">
 <script>
 (() => {
@@ -263,9 +263,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 @media(max-width:340px){#reader .dc-nav .dc-row:has(a:nth-of-type(3)){grid-template-columns:1fr 1fr 1.45fr}}
 
 #pid{display:flex;flex-direction:column;justify-content:center;padding-block:clamp(26px,4vh,52px)}
-#pid h2{font-size:clamp(29px,2.55vw,38px);margin:0 0 8px}
-#pid .pid-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:24px}
-#pid .pid-foot a{color:var(--accent)}
+#pid h2{font-size:clamp(29px,2.55vw,38px);margin:0 0 18px}
 #pid .pid-back{color:var(--accent);margin-bottom:10px;align-self:flex-start}
 .pid-box{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px}
 .pid-panel{border:1px solid var(--line);border-radius:23px;background:var(--panel);padding:19px 21px;display:grid;gap:14px}
@@ -274,8 +272,6 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 .pid-head,.pid-panel label{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .pid-panel label{font-size:15px;gap:7px}
 .pid-panel input[type=range]{width:100%;margin:0;height:24px;accent-color:var(--axis);cursor:pointer}
-.pid-note,.pid-details{font-size:15px;line-height:1.8;margin:10px 0;color:var(--muted)}
-.pid-details summary{cursor:pointer;color:var(--accent)}
 @media(max-width:850px){.pid-box{grid-template-columns:minmax(0,1fr)}.pid-panel{gap:9px;padding:14px 18px}}
 @media(max-width:680px){header .brand{font-size:0;gap:0;min-width:34px}header .mark{width:34px}header .links{font-size:clamp(12px,3.2vw,14px);gap:clamp(6px,2.2vw,14px)}}
 @media(max-width:374px){header nav.wrap{width:96%}header .links{gap:6px;font-size:12px}header .utilities button:is(.round,.find){width:32px}header .brand,header .mark{width:29px;min-width:29px}}
@@ -346,10 +342,19 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 @media(max-width:540px){.mp-tabs button,.mp-links a{padding:7px 9px;font-size:13px}.mp-fig dl div{padding:8px;flex-basis:76px}.mp-fig dd{font-size:14px}.mp-fig dt{font-size:12px}.mp-fig svg text{font-weight:500}.mp-links b{flex-basis:100%}}
 </style>
 <style>
-#home .cover{width:min(1320px,92%);padding-block:24px;grid-template-columns:minmax(0,36fr) minmax(0,64fr)}
-#home .cover-heading{font-size:clamp(44px,6.55vw,94px)}
-#home .coil{margin:0;width:min(100%,calc((var(--screen) - 48px)*1.31))}
-#home .intro .actions{flex-wrap:wrap}
+#home{--vx:37%;--vy:36%;--cx:64%;--cy:62%;--hw:43%;--hh:66%}
+#home::before{mask-image:radial-gradient(ellipse 58% 65% at center,#000 20%,transparent)}
+#home>.vc-rain{
+  --rain-mask:radial-gradient(ellipse var(--art-w) var(--art-h) at var(--art-x) var(--art-y),transparent 54%,#0003 77%,#000),
+    linear-gradient(transparent,#000 6%,#000 93%,transparent)
+}
+#home .cover{width:100%;padding:0;grid-template-columns:100%;place-content:center;gap:0}
+#home .coil{margin:0;min-width:0;width:min(96%,calc(var(--screen)*1.22))}
+@media(max-aspect-ratio:4/5){
+  #home .coil{width:min(98%,calc(var(--screen)*.72))}
+  #home .assembly{aspect-ratio:580/760}
+  #home .coil-core{width:113.7931%;height:65.78947%;left:-6.89655%;top:17.10526%}
+}
 #home .parts [data-device] .part-hit{cursor:help}
 .orbit-hint{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;
@@ -358,21 +363,6 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
   color:var(--ink);background:var(--panel);box-shadow:var(--shadow)
 }
 .orbit-hint:empty{display:none}
-@media(max-width:1040px){
-  #home .cover{grid-template-columns:minmax(0,39fr) minmax(0,61fr)}
-  #home .intro .actions>*{padding-inline:12px;gap:6px}
-}
-@media(max-width:760px) and (min-height:665px) and (orientation:portrait),(max-width:1024px) and (max-aspect-ratio:4/5),(max-width:600px){
-  #home .cover{grid-template-columns:100%;width:94%;padding-block:16px;gap:clamp(14px,4vh,44px)}
-  #home .cover-heading{font-size:clamp(42px,12vw,78px)}
-  #home .coil{width:min(100%,750px,calc((var(--screen) - var(--text-space) - 30px)*1.31));min-width:min(100%,276px)}
-  #home .intro .actions>*{padding-inline:16px}
-}
-@media(min-width:601px) and (max-height:520px){
-  #home .cover{padding-block:8px}
-  #home .coil{width:min(100%,calc((var(--screen) - 16px)*1.31))}
-  #home .cover-heading{font-size:min(6vw,16vh)}
-}
 </style>
 <style>
 .lab-strip,.lab-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -383,8 +373,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 .lab-read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
 .lab-read>div{padding:13px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);font-size:13px;color:var(--muted)}
 .lab-read b{display:block;font:600 18px/1.6 var(--mono);color:var(--sky);overflow-wrap:anywhere}
-.lab-guide{margin:0 0 16px;color:var(--muted);font-size:15px;line-height:1.7}
-.lab-guide strong,.lab-actions small{color:var(--sky)}
+.lab-actions small{color:var(--sky)}
 .pid-panel[hidden],.pid-panel [hidden]{display:none!important}
 .pid-left canvas{cursor:crosshair;touch-action:pan-y}
 .pid-left .pid-key{white-space:normal}
@@ -397,7 +386,6 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 .lab-strip button{font-size:13px;padding:7px 10px}
 .lab-read>div{padding:10px}
 .lab-read b{font-size:16px}
-#pid .lab-guide{font-size:14px}
 #pid .pid-panel{padding:13px}
 }
 </style><style>
@@ -440,80 +428,9 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 </nav></header>
 <div id="reader-sky" aria-hidden="true"><div class="vc-rain"></div></div>
 <main id="main"><div id="landing">
-<section class="hero" id="home" aria-labelledby="cover-title">
+<section class="hero" id="home" aria-label="元器件公转演示">
 <div class="vc-rain" aria-hidden="true"></div>
 <div class="wrap cover">
-  <div class="intro">
-    <div class="cover-heading">
-      <svg class="byline" viewBox="37 0 496 32" preserveAspectRatio="none" role="img" aria-label="Volt Curr Notes"
-           fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-        <title>Volt Curr Notes</title>
-        <rect class="glyph-hit" x="37" y="0" width="65" height="32"/>
-        <path class="glyph pulse" d="M40.5 16 H52 L59 3.5 L71 28.5 L78 16 H91"/>
-        <g transform="translate(115 8)">
-          <rect class="glyph-hit" x="-10" y="-8" width="33" height="32"/>
-          <path class="glyph" d="M0 0 L8 16 L16 0"/>
-          <rect class="glyph-hit" x="23" y="-8" width="30" height="32"/>
-          <path class="glyph" d="M36 0 H40 Q46 0 46 6 V10 Q46 16 40 16 H36 Q30 16 30 10 V6 Q30 0 36 0 Z"/>
-          <rect class="glyph-hit" x="53" y="-8" width="27" height="32"/>
-          <path class="glyph" d="M61 0 V16 H74"/>
-          <rect class="glyph-hit" x="80" y="-8" width="32" height="32"/>
-          <path class="glyph" d="M86 0 H102 M94 0 V16"/>
-        </g>
-        <g transform="translate(251 8)">
-          <rect class="glyph-hit" x="-10" y="-8" width="32" height="32"/>
-          <path class="glyph" d="M15 1 Q13.5 0 10 0 H6 Q0 0 0 6 V10 Q0 16 6 16 H10 Q13.5 16 15 15"/>
-          <rect class="glyph-hit" x="22" y="-8" width="31" height="32"/>
-          <path class="glyph" d="M30 0 V10 Q30 16 36 16 H39 Q45 16 45 10 V0"/>
-          <rect class="glyph-hit" x="53" y="-8" width="30" height="32"/>
-          <path class="glyph" d="M61 16 V0 H71 Q76 0 76 4.5 Q76 9 71 9 H61 M69.5 9 L76 16"/>
-          <rect class="glyph-hit" x="83" y="-8" width="34" height="32"/>
-          <path class="glyph" d="M91 16 V0 H101 Q106 0 106 4.5 Q106 9 101 9 H91 M99.5 9 L106 16"/>
-        </g>
-        <g transform="translate(392 8)">
-          <rect class="glyph-hit" x="-10" y="-8" width="33" height="32"/>
-          <path class="glyph" d="M0 16 V0 L15 16 V0"/>
-          <rect class="glyph-hit" x="23" y="-8" width="31" height="32"/>
-          <path class="glyph" d="M37 0 H41 Q47 0 47 6 V10 Q47 16 41 16 H37 Q31 16 31 10 V6 Q31 0 37 0 Z"/>
-          <rect class="glyph-hit" x="54" y="-8" width="30" height="32"/>
-          <path class="glyph" d="M61 0 H77 M69 0 V16"/>
-          <rect class="glyph-hit" x="84" y="-8" width="29" height="32"/>
-          <path class="glyph" d="M105 0 H91 V16 H105 M91 8 H103"/>
-          <rect class="glyph-hit" x="113" y="-8" width="28" height="32"/>
-          <path class="glyph" d="M135.5 .8 Q133.5 0 130 0 H125.5 Q121 0 121 4 Q121 7.5 125.5 7.8 L132 8.2 Q136.5 8.5 136.5 12 Q136.5 16 132 16 H126 Q123 16 121 15.2"/>
-        </g>
-      </svg>
-      <h1 id="cover-title">
-        <span>伏光手记</span>
-        <svg class="cover-wordmark" viewBox="37 27 496 112" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="16">
-          <defs>
-            <linearGradient id="cover-ink" gradientUnits="userSpaceOnUse" x1="55" y1="38" x2="275" y2="117">
-              <stop stop-color="var(--accent)"/><stop offset="1" stop-color="var(--sky)"/>
-            </linearGradient>
-          </defs>
-          <g stroke="url(#cover-ink)">
-            <rect class="glyph-hit" x="37" y="27" width="130" height="112"/>
-            <g class="glyph">
-              <path d="M78 39 C71 55 59 72 47 81 M66 61 L66 129 M90 68 L153 68 M118 38 L118 62 C118 89 108 111 87 129 M118 69 C121 93 136 115 154 128"/>
-              <path stroke-width="13" d="M138 40 L147 50"/>
-            </g>
-            <rect class="glyph-hit" x="167" y="27" width="125" height="112"/>
-            <path class="glyph" d="M194 45 L205 59 M267 45 L256 59 M230 37 L230 77 M182 77 L278 77 M211 78 C211 104 203 118 182 129 M245 78 L245 114 C245 125 249 127 260 127 L266 127 C276 127 278 122 279 112"/>
-          </g>
-          <g stroke="currentColor">
-            <rect class="glyph-hit" x="292" y="27" width="120" height="112"/>
-            <path class="glyph" d="M315 45 C337 45 366 42 388 39 M312 70 L392 70 M304 96 L401 96 M353 44 L353 117 C353 126 350 129 342 129 L332 129"/>
-            <rect class="glyph-hit" x="412" y="27" width="121" height="112"/>
-            <path class="glyph" d="M432 38 L443 50 M424 70 L439 70 L439 127 L456 111 M469 41 L505 41 C513 41 515 43 515 51 L515 68 C515 76 513 78 505 78 L481 78 C472 78 470 81 470 89 L470 113 C470 123 474 127 485 127 L505 127 C518 127 521 124 522 110"/>
-          </g>
-        </svg>
-      </h1>
-    </div>
-    <div class="actions">
-      <a class="primary" href="#notes">浏览笔记 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a>
-      <button class="secondary cover-search" type="button" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>搜索笔记</button>
-    </div>
-  </div>
   <figure class="coil">
     <div class="assembly">
       <svg class="traces" aria-hidden="true" viewBox="0 0 760 580" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -797,7 +714,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <script src="./wireless.js?v=learn2"></script>
 <script src="./protocols.js?v=warm3"></script>
 <script src="./components.js?v=devices4"></script>
-<script src="./switching.js?v=ch78"></script>
+<script src="./switching.js?v=ch78b"></script>
 <script src="./modern.js?v=pid-section"></script>
 <script src="./power-devices.js?v=types2"></script>
 <script>
@@ -1893,10 +1810,8 @@ function closedLoop(c,d,g,h){
 }
 function mountPID(host,buck){
   host.innerHTML=`<h2 id="pid-title">PID 调参</h2>
-  <p class="lab-guide">先保存当前响应，再改变一个增益。虚线保留原曲线，沿图移动可查看同一时刻的输出。</p>
-  <div class="lab-strip pid-presets"><button>纯比例 P</button><button>比例积分 PI</button><button>三项 PID</button><button>微分带滤波</button></div>
   <div class="pid-box"><div class="pid-left">
-  <section class="pid-panel"><div class="pid-head"><strong>单位阶跃响应</strong><span class="pid-key">┄ 目标 1　━ 输出</span></div>
+  <section class="pid-panel"><div class="pid-head"><strong>单位阶跃响应</strong><span class="pid-key">┄ 目标　━ 输出</span></div>
   <canvas aria-label="输出随时间的变化"></canvas><div class="lab-actions"><button class="save-ref">保存对比</button><button class="clear-ref" disabled>清除对比</button><small></small></div><div class="pid-status" role="status"></div></section>
   <section class="pid-panel"><strong>单位负反馈</strong><div class="pid-model"></div><details class="pid-reference" hidden><summary>已保存的模型</summary><div class="pid-model"></div></details></section></div>
   <section class="pid-panel"><div class="pid-head"><strong>控制器 C(s)</strong><button class="pid-reset">恢复默认</button></div>
@@ -1905,12 +1820,9 @@ function mountPID(host,buck){
   <div class="pid-custom" hidden><label>分子<input value="0.4 3 2"></label><label>分母<input value="1 0"></label></div>
   <strong>被控对象 G(s)</strong>
   <label>分子<input value="1"></label><label>分母<input value="1 2 1"></label>
-  <small>按 s 降幂输入系数，用空格或逗号分隔，缺项填 0。例如 1 2 1 表示 s² + 2s + 1。</small>
   <label>时长 / s<input type="number" value="10" min="0.01" max="1000" step="any"></label></section></div>
   <div class="lab-read">${["超出目标","上升时间","进入 ±2% 带","末端误差"].map(n=>`<div>${n}<b>—</b></div>`).join("")}</div>
-  <details class="pid-details"><summary>如何读图和对比？</summary><p>紫线为当前输出，浅色带为目标 1 的 ±2%。超出目标按 max(峰值 − 1, 0) 计算百分比，上升时间取首次从 0.1 到 0.9 的时间差。入带时间取最后一次越界后的首个采样点，要求保持到观察结束，不能据此判定渐近稳定。</p><p>预设只替换控制器，保留被控对象和时长。P、PI、PID 逐步加入积分和微分。微分带滤波使用 3 + 2/s + 0.4s/(0.05s+1)。保存对比后改变一个参数，观察误差和振荡如何变化。</p></details>
-  <details class="pid-details"><summary>如何更改数学模型？</summary><p>并联式 PID 为 C(s) = Kp + Ki/s + Kd·s。切到自定义可直接改控制器的分子与分母。例如 1 2 和 0.05 1 表示 (s + 2)/(0.05s + 1)。每组最多支持四阶。</p><p>闭环 T(s) = C(s)G(s) / [1 + C(s)G(s)]。按连续系统、零初始状态计算，未加入饱和与采样延迟。末值是所选时刻的输出，不能单凭有限时间曲线判断稳定性。</p></details>
-  <div class="pid-foot">© VitaminWcf<a href="#home">回到顶部 ↑</a></div>`;
+  `;
   const $=s=>host.querySelector(s),all=s=>[...host.querySelectorAll(s)],canvas=$("canvas"),ctx=canvas.getContext("2d");
   const gains=all(".pid-gains input[type=number]"),ranges=all("input[type=range]"),modes=all(".pid-box .pid-choice button");
   const [cn,cd,gn,gd]=all("input:not([type])"),time=all("input[type=number]").pop();
@@ -2006,13 +1918,6 @@ function mountPID(host,buck){
     probe=Math.round(800*Math.max(0,Math.min(1,(ev.clientX-canvas.getBoundingClientRect().left-54)/(canvas.clientWidth-72))));draw()
   };
   canvas.onpointerleave=()=>{probe=null;draw()};
-  all(".pid-presets button").forEach((button,j)=>button.onclick=()=>{
-    const preset=[[3,0,0],[3,2,0],[3,2,.4],[3,2,.4]][j];
-    preset.forEach((v,i)=>gains[i].value=ranges[i].value=v);
-    delete cn.dataset.edited;
-    if(j===3){cn.value=".55 3.1 2";cd.value=".05 1 0";cn.dataset.edited="yes"}
-    mode(+(j===3))
-  });
   $(".pid-reset").onclick=()=>{baseline=null;probe=null;clear.disabled=true;$(".pid-reference").hidden=true;delete cn.dataset.edited;all("input").forEach(el=>el.value=el.defaultValue);mode(0)};
   if(buck){
     const l=+buck[1],c=+buck[2];
@@ -2087,9 +1992,8 @@ for(const type of ["mouseup","touchend","touchcancel"])addEventListener(type,rel
 addEventListener("blur",()=>{holding=false;cancelAlignment()});
 
 route();
-$(".cover-search").onclick=()=>$(".find").click();
 </script>
-<script src="./cover.js?v=pid-section"></script>
+<script src="./cover.js?v=orbit-focus"></script>
 
 </body>
 </html>
