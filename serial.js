@@ -376,9 +376,12 @@ const serialConsole = (() => {
     });
     window.addEventListener("pagehide", () => void disconnect(session));
   } else {
-    message.textContent = window.isSecureContext
-      ? "当前浏览器不支持 Web Serial。请用电脑上的 Chrome 或 Edge 打开此页。"
-      : "串口访问需要安全连接，请通过 HTTPS 打开此页。";
+    if (window.isSecureContext) {
+      message.replaceChildren("当前浏览器不支持 Web Serial。", document.createElement("br"),
+        "请用电脑上的 Chrome 或 Edge 打开此页。");
+    } else {
+      message.textContent = "串口访问需要安全连接，请通过 HTTPS 打开此页。";
+    }
   }
 
   // Keep receiving and buffering when the user reads a note. Only suspend painting.
