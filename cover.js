@@ -59,7 +59,6 @@
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   function meteorShower(field,study=false){
     if(!field)return;
-    const intro=document.querySelector(".cover .intro");
     const assembly=document.querySelector(".cover .assembly");
     let visible=true;
     function playback(){
@@ -112,7 +111,6 @@
       }
       if(study)return;
       const clearings=[
-        ["text",intro.getBoundingClientRect(),.78,.86],
         ["art",assembly.getBoundingClientRect(),compact ? .55 : .60,compact ? .61 : .68]
       ];
       for(const [name,rect,rx,ry] of clearings){
@@ -125,7 +123,7 @@
     }
     if("ResizeObserver" in window){
       const resize=new ResizeObserver(fit);
-      for(const box of (study?[field]:[field,intro,assembly]))resize.observe(box);
+      for(const box of (study?[field]:[field,assembly]))resize.observe(box);
     }else{
       window.addEventListener("resize",fit);
       window.addEventListener("hashchange",fit);
@@ -290,7 +288,7 @@
       stars=Array.from(home.querySelectorAll('.vc-meteor'),el=>({el,delta:null}));
       const svg=home.querySelector('.parts');
       if(svg){
-        const box=svg.getBoundingClientRect(),k=box.width/760;
+        const box=svg.getBoundingClientRect(),k=box.width/svg.viewBox.baseVal.width;
         if(k>0)orbitWell={owner:home,x:(e.clientX-box.left)/k,y:(e.clientY-box.top)/k,radius:radius/k,strength:0};
       }
       const pixels=Math.round(size*Math.min(devicePixelRatio||1,2));
@@ -381,6 +379,15 @@
   ];
   parts.setAttribute('aria-label','中心电感。'+rings.map((r,i)=>(i?'外圈':'内圈')+r.nodes.map(n=>n.label).join('、')).join('。'));
   const track=surface.querySelector('.traces');
+  const portrait=matchMedia("(max-aspect-ratio:4/5)");
+  let tall=false;
+  function orient(){
+    tall=portrait.matches;
+    for(const svg of [parts,track])svg.setAttribute('viewBox',tall?'0 0 580 760':'0 0 760 580');
+    track.firstElementChild.setAttribute('transform',(tall?'translate(290 380) rotate(90) ':'translate(380 290) ')+'rotate('+slope*180/Math.PI+')');
+    orbitWell=null;
+    orbit();
+  }
   track.innerHTML='<g transform="translate(380 290) rotate('+slope*180/Math.PI+')">'+rings.map(({rx,ry})=>
     '<ellipse rx="'+rx+'" ry="'+ry+'" opacity=".4"/><ellipse rx="'+(rx-8)+'" ry="'+(ry-6)+'" stroke-dasharray="1 10" opacity=".38"/>').join('')+'</g>';
   const hint=document.createElement('span');
@@ -400,6 +407,7 @@
       nodes.forEach(({el,tilt,cy,size},i)=>{
         const a=phase+tau*i/nodes.length,c=Math.cos(a),s=Math.sin(a);
         let x=380+rx*c*ca-ry*s*sa,y=290+rx*c*sa+ry*s*ca;
+        if(tall)[x,y]=[580-y,x];
         const delta=orbitWell&&bend(orbitWell,x,y);
         if(delta){x+=delta.x;y+=delta.y}
         const scale=size*(1+.045*s)*(1-.65*(delta?.pull||0));
@@ -431,8 +439,8 @@
     new IntersectionObserver(([e])=>{visible=e.isIntersecting;playback()}).observe(surface);
   }
   new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
-  orbit();paint();playback();
-  const heading=document.querySelector(".cover-heading");
+  portrait.addEventListener('change',orient);
+  orient();paint();playback();
   surface.addEventListener('pointerover',e=>{
     if(e.pointerType==='mouse' && e.target.matches('.part-hit'))identify(e.target);
   });
@@ -448,17 +456,6 @@
   function illuminate(){
     frame=0;
     if(pending){
-      if(pending.classList.contains("glyph-hit")){
-        const box=pending.getBoundingClientRect();
-        if(!box.width||!box.height)return release();
-        const node=pending.nextElementSibling;
-        const reach=pending.closest(".byline")?3.5:5;
-        const shift=t=>Math.max(-1,Math.min(1,t*2-1))*reach+"px";
-        node.style.setProperty("--dx",shift((x-box.left)/box.width));
-        node.style.setProperty("--dy",shift((y-box.top)/box.height));
-        highlight(pending);
-        return;
-      }
       // The ellipse stays in the original SVG coordinate system. Inverting its
       // screen matrix also accounts for rotated packages and responsive scaling.
       const matrix=pending.getScreenCTM();
@@ -472,11 +469,11 @@
       highlight(pending);
       return;
     }
-    const box=surface.getBoundingClientRect();
+    const box=core.getBoundingClientRect();
     if(!box.width||!box.height)return release();
     const u=(x-box.left)/box.width-.5, v=(y-box.top)/box.height-.5;
     if((u/.17)**2+(v/.18)**2>1)return highlight(null);
-    const px=u*760/660, py=v*580/500;
+    const px=u, py=v;
     core.style.setProperty("--px",(50+px*100)+"%");
     core.style.setProperty("--py",(50+py*100)+"%");
     core.style.setProperty("--dx",px*12+"px");
@@ -486,8 +483,7 @@
   function move(e){
     if(motion.matches||e.pointerType==="touch"&&e.type!=="pointerdown")return;
     x=e.clientX;y=e.clientY;
-    pending=e.target.closest(".part-hit,.glyph-hit");
-    if(e.currentTarget===heading&&!pending)return release();
+    pending=e.target.closest(".part-hit");
     if(!frame)frame=requestAnimationFrame(illuminate);
   }
   function release(){
@@ -496,7 +492,7 @@
     pending=null;
     highlight(null);
   }
-  for(const area of [surface,heading]){
+  { const area=surface;
     area.addEventListener("pointermove",move);
     area.addEventListener("pointerdown",move);
     area.addEventListener("pointerup",e=>{if(e.pointerType==="touch")release()});
