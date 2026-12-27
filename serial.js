@@ -66,7 +66,8 @@ const serialConsole = (() => {
     try {
       data = packet(payload.value, byId("format").value, byId("ending").value);
       const shortcut = /Mac/.test(navigator.platform) ? "⌘ + Enter" : "Ctrl + Enter";
-      feedback.textContent = (data.length ? data.length + " B · " : "") + shortcut + " 发送";
+      feedback.textContent = data.length ? data.length + " B" : "";
+      byId("send").title = shortcut + " 发送";
     } catch (error) {
       feedback.classList.add("error");
       feedback.textContent = error.message;
@@ -85,7 +86,7 @@ const serialConsole = (() => {
     byId("link").textContent = {
       idle:"连接串口", opening:"连接中…", connected:"断开串口", closing:"断开中…"
     }[next];
-    byId("tip").textContent = next === "connected" ? "已连接，等待数据…" : "连接设备后，收发数据会显示在这里";
+    byId("tip").textContent = next === "connected" ? "已连接，等待数据…" : "暂无数据";
     prepareSend();
   }
 
@@ -359,7 +360,7 @@ const serialConsole = (() => {
     }
   };
   byId("format").onchange = () => {
-    payload.placeholder = byId("format").value === "hex" ? "输入十六进制字节，例如 55 AA 01…" : "输入要发送的文本，例如 AT…";
+    payload.placeholder = byId("format").value === "hex" ? "55 AA 01" : "输入文本";
     prepareSend();
   };
   byId("ending").onchange = prepareSend;

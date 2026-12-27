@@ -2,7 +2,7 @@ const lccDesign=(()=>{
   const title="LCC-S 谐振电路参数模拟器";
   const intro="输入谐振频率、线圈参数和直流电压，实时计算一只补偿电感和三只补偿电容。";
   const entry=`<a class="wp-entry" href="#note-lcc-design">
-    <div><strong>${title}</strong><small>调整频率、线圈和电压，实时计算四个补偿值</small></div>
+    <div><strong>${title}</strong></div>
     <svg viewBox="0 0 180 90" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
       <path d="M6 20H16a8 12 0 0 1 16 0 8 12 0 0 1 16 0 8 12 0 0 1 16 0H98M108 8v24M98 8v24M108 20H120V28a10 6 0 0 0 0 12 10 6 0 0 0 0 12 10 6 0 0 0 0 12V74H6M78 20V42M64 42H92M64 52H92M78 52V74" stroke="var(--accent)"/>
       <path d="M138 28V20H150M150 10V30M158 10V30M158 20H174M138 28a10 6 0 0 1 0 12 10 6 0 0 1 0 12 10 6 0 0 1 0 12V74H174"/></svg></a>`;
@@ -30,7 +30,7 @@ const lccDesign=(()=>{
   }
   const dualTitle="LCC-LCC 谐振电路参数模拟器";
   const dualEntry=`<a class="wp-entry" href="#note-lcc-lcc-design">
-    <div><strong>${dualTitle}</strong><small>按输出功率和电感比分配原、副边的六个补偿值</small></div>
+    <div><strong>${dualTitle}</strong></div>
     <svg viewBox="0 0 210 90" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
       <path id="dual-half" stroke="var(--accent)" d="M3 20H10a6 9 0 0 1 12 0 6 9 0 0 1 12 0 6 9 0 0 1 12 0H68M68 10V30M76 10V30M76 20H96V28a9 6 0 0 0 0 12 9 6 0 0 0 0 12 9 6 0 0 0 0 12V74H3M54 20V42M43 42H65M43 51H65M54 51V74"/>
       <use href="#dual-half" transform="translate(210 0) scale(-1 1)"/>
@@ -78,7 +78,7 @@ const lccDesign=(()=>{
       C<sub>pp</sub> = 1 / (ω₀² L<sub>f</sub>)<br>
       C<sub>ps</sub> = 1 / [ω₀² (Lₚ − L<sub>f</sub>)]<br>
       C<sub>s</sub> = 1 / (ω₀² Lₛ)</div>
-      <p>公式中频率用 Hz，电感用 H，电容用 F。上方已自动换算单位。保持线圈与电压不变，频率加倍时，补偿电感不变，三个电容都降至原来的四分之一。</p>
+      <p>公式中频率用 Hz，电感用 H，电容用 F。保持线圈与电压不变，频率加倍时，补偿电感不变，三个电容都降至原来的四分之一。</p>
       <p>与<a href="#note-lcc">原理笔记</a>对照时，原边的 Cp、Cs 在这里分别记为 Cpp、Cps，副边串联电容记为 Cs。</p>
     </details>`;
   function panel(label,fields,parts,notes){return `<section class="lc-design" aria-label="${label}">
@@ -92,7 +92,7 @@ const lccDesign=(()=>{
         <div><b>${symbol}</b> ${name}<div><strong>—</strong> ${unit}</div></div>`).join("")}</div>
     </div>
     ${notes}
-    <small>默认参数仅供参考。结果是理想谐振设计值，未计入损耗、寄生参数和整流压降，不能据此确定实际功率或器件额定值。</small>
+    <small>理想谐振值未计损耗、寄生参数和整流压降，不能直接用于确定实际功率或器件额定值。</small>
   </section>`;}
   function bind(article,calculate=solve){
     const box=article.querySelector(".lc-design");

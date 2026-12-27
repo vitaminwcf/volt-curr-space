@@ -263,7 +263,7 @@ const powerDevices=(()=>{
       ${classification(item)}
       <p class="power-summary">${item.lead}</p>
       <div class="power-pair">${pack}${schematic}</div>
-      <p class="power-tip">点选封装查看外形，点选端子查看作用。实物引脚顺序请以具体型号的数据手册为准。</p>
+      <p class="power-tip">实物引脚顺序请以具体型号的数据手册为准。</p>
       ${item.notes.map(([title,body])=>`<h2>${title}</h2><p>${body}</p>`).join("")}
       <p class="power-book">对照阅读　刘进军、王兆安主编《电力电子技术》第 6 版，第 2.1.3 节和第 ${item.section} 节。</p>`;
   }

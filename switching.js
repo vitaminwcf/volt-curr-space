@@ -191,14 +191,12 @@ function experiment(box,id){
 }
 function directory(host,topic){
  const pwm=topic.key==="pwm";
- host.innerHTML='<a class="back" href="#notes">← 全部主题</a><h1>'+topic.group+'</h1><p class="lead">'+(pwm?
- '第 7 章 · 从一个脉冲开始，观察开关时刻怎样决定输出电压，再看电流怎样跟踪目标。':
- '第 8 章 · 从换流波形判断开关条件，再看电感、电容怎样创造过零窗口。')+'</p><div class="sw-anchor"></div>';
+ host.innerHTML='<a class="back" href="#notes">← 全部主题</a><h1>'+topic.group+'</h1><div class="sw-anchor"></div>';
  experiment(host.querySelector('.sw-anchor'),pwm?'carrier':'zvs');
  topic.notes.forEach((note,i)=>{
    if(i%2===0)host.insertAdjacentHTML('beforeend','<h2 class="sw-group">'+groups[topic.key][i/2]+'</h2>');
    const l=note.switching;
-   host.insertAdjacentHTML('beforeend','<a class="result sw-row" href="#'+note.id+'"><small>§ '+l.section+(l.lab?"　·　交互演示":"")+'</small><strong>'+note.title+'</strong><p>'+note.intro+'</p></a>');
+   host.insertAdjacentHTML('beforeend','<a class="result sw-row" href="#'+note.id+'"><small>§ '+l.section+'</small><strong>'+note.title+'</strong><p>'+note.intro+'</p></a>');
  });
  host.insertAdjacentHTML('beforeend','<div class="sw-links">'+source+'</div>');
 }

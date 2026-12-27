@@ -120,7 +120,7 @@ const wirelessLab=(()=>{
       '<div class="wp-switch"><label><input id="wp-loss" type="checkbox">每只线圈串入 0.15 Ω</label><button type="button">重置参数 ↺</button></div>'+
       '<div class="wp-meters" aria-live="polite"></div></div>'+
       '<div class="wp-hint"></div>'+
-      '<h2>六种拓扑对照</h2><p class="wp-small">整张表共用上面的耦合系数与负载。点击名称查看对应电路。激励类型不同，输出大小不能用来比较效率。</p>'+
+      '<h2>六种拓扑对照</h2><p class="wp-small">同一耦合系数和负载下，激励方式不同，不能用输出大小比较效率。</p>'+
       '<div class="wp-table"><table aria-label="六种拓扑的交流输出"><thead><tr><th>拓扑</th><th>激励</th><th>U₂ / V</th><th>I₂ / A</th><th>补偿件</th></tr></thead><tbody>'+
       topologies.map(t=>'<tr><th scope="row"><button type="button" data-wp="'+t.id+'">'+t.id+'<small>'+t.mode+'</small></button></th><td>'+(t.p==="P"?"2 A":"24 V")+'</td><td></td><td></td><td>'+(t.p==="LCC"?(t.s==="LCC"?6:4):2)+'</td></tr>').join("")+
       '</tbody></table></div><p class="wp-small">补偿件只计额外的电感与电容。表中 U₂ 和 I₂ 均为交流负载端基波有效值。</p>'+
@@ -182,7 +182,7 @@ const wirelessLab=(()=>{
     choose(topologies[4]);
   }
   const entry=`<a class="wp-entry" href="#note-topologies">
-    <div><strong>拓扑对比</strong><small>SS · SP · PS · PP · LCC-S · LCC-LCC</small><small>改变耦合和负载，比较六种电路的输出</small></div>
+    <div><strong>拓扑对比</strong><small>SS · SP · PS · PP · LCC-S · LCC-LCC</small></div>
     <svg viewBox="0 0 180 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5">
       <path d="M9 32H23V16H40M49 16H69V26q-21 6 0 12q-21 6 0 12q-21 6 0 12q-21 6 0 12V84H23V68H9M40 6v20M49 6v20" stroke="var(--accent)"/>
       <path d="M111 26V16H158V45M111 26q21 6 0 12q21 6 0 12q21 6 0 12q21 6 0 12V84H158V55M146 45h24M146 55h24"/>

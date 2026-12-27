@@ -374,6 +374,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 .lab-read>div{padding:13px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);font-size:13px;color:var(--muted)}
 .lab-read b{display:block;font:600 18px/1.6 var(--mono);color:var(--sky);overflow-wrap:anywhere}
 .lab-actions small{color:var(--sky)}
+.lab-actions small:empty{display:none}
 .pid-panel[hidden],.pid-panel [hidden]{display:none!important}
 .pid-left canvas{cursor:crosshair;touch-action:pan-y}
 .pid-left .pid-key{white-space:normal}
@@ -648,7 +649,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
       <div id="channels" aria-label="通道读数与显示开关"></div>
     </div>
     <div id="screen" tabindex="0" role="region" aria-label="接收与发送数据">
-      <div id="empty"><strong aria-hidden="true">&gt;_</strong><span id="tip">连接设备后，收发数据会显示在这里</span></div>
+      <div id="empty"><strong aria-hidden="true">&gt;_</strong><span id="tip">暂无数据</span></div>
       <div id="log"></div>
     </div>
     <div class="bar bottom">
@@ -665,21 +666,21 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
         <label>行尾<select id="ending" name="ending"><option value="">无</option><option>CRLF</option><option>LF</option><option>CR</option></select></label>
       </div>
     </div>
-    <textarea id="payload" name="payload" rows="2" spellcheck="false" autocomplete="off" placeholder="输入要发送的文本，例如 AT…" maxlength="65536"></textarea>
+    <textarea id="payload" name="payload" rows="2" spellcheck="false" autocomplete="off" placeholder="输入文本" maxlength="65536"></textarea>
     <div class="sendbar">
-      <span id="feedback" role="status">Ctrl + Enter 发送</span>
+      <span id="feedback" role="status"></span>
       <button class="primary" id="send" disabled>发送 <svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 21 3l-7 18-3-8-8-3ZM11 13 21 3"/></svg></button>
     </div>
   </form>
   </div>
-  <div class="serial-foot"><span>串口数据仅在本机处理，刷新页面会清空记录。</span></div>
+  <div class="serial-foot"><span>刷新后记录会清空</span></div>
 <dialog id="guide" aria-labelledby="guide-title">
   <div class="help-title"><h2 id="guide-title">连接帮助</h2><button id="close" class="round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
   <ol>
     <li>用电脑上的 Chrome 或 Edge 打开本页。通过数据线连接开发板，关闭占用该串口的串口监视器。</li>
     <li>把波特率、数据位、校验位、停止位与设备端设为一致。点击「连接串口」，在浏览器弹窗中选中对应端口。更改参数前先断开。</li>
     <li>RX（Receive）表示接收，TX（Transmit）表示发送。收到乱码可检查波特率或切换 GBK（Guojia Biaozhun Kuozhan，国标扩展编码）与 HEX（Hexadecimal，十六进制）显示。发送 HEX 时每两位代表一个字节，例如 55 AA 01。若数据已有 0D 0A，行尾选「无」。</li>
-    <li>暂停显示时仍会收取数据。屏幕显示最近的记录，可导出缓冲区中的日志。切换成 HEX 后导出能看到原始字节。离开前请先保存所需记录。</li>
+    <li>串口数据仅在本机处理。暂停显示时仍会收取数据。屏幕显示最近的记录，可导出缓冲区中的日志。切换成 HEX 后导出能看到原始字节。离开前请先保存所需记录。</li>
     <li>实时波形只绘制串口收到的数值，支持 1 至 8 路。FireWater 每行发一组数据，例如 <code>samples:3.30,1.25</code>，也可省略前缀。每组以换行符 LF（Line Feed）或 CRLF（Carriage Return and Line Feed） 结束。请保持各列顺序固定。</li>
     <li>JustFloat 每帧依次发送各通道的 32 位小端浮点数，再发四个字节 <code>00 00 80 7F</code>。收发记录可以切到 HEX 检查。两种协议都只解析数值帧。</li>
     <li>横轴为采样点序号，纵轴自动缩放。点击通道开关可隐藏曲线，移动指针或按左右键可读数。暂停波形会冻结最近 4096 点供回看，后台仍在接收。CSV（Comma-Separated Values，逗号分隔值）文件保存当前缓存或暂停时的快照，含全部通道。</li>
@@ -691,7 +692,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <section class="wrap" id="pid" aria-labelledby="pid-title"></section>
 </div></div><article id="reader" hidden></article></main>
 <footer><div class="wrap">© VitaminWcf<a href="#home">回到顶部 ↑</a></div></footer>
-<dialog id="search-dialog" aria-labelledby="dialogTitle"><div class="line"><strong id="dialogTitle">搜索笔记</strong><button class="close round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><input type="search" name="q" id="search" autocomplete="off" aria-label="搜索笔记" placeholder="搜索标题或公式，如「谐振」…"><div id="results"></div></dialog>
+<dialog id="search-dialog" aria-labelledby="dialogTitle"><div class="line"><strong id="dialogTitle">搜索笔记</strong><button class="close round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><input type="search" name="q" id="search" autocomplete="off" aria-label="搜索笔记" placeholder="搜索标题或公式"><div id="results"></div></dialog>
 <template id="fsbb-template">
 <section class="studio inline-fsbb" data-demo="fsbb" aria-label="FSBB 四开关升降压交互演示">
 <div class="bench"><aside class="settings"><div class="line"><h2>工作条件</h2><button id="reset">重置 ↺</button></div><div class="choice" role="group" aria-label="工作模式预设"><button type="button" data-preset="0">降压</button><button type="button" data-preset="1">过渡</button><button type="button" data-preset="2">升压</button></div><div class="adjust">
@@ -702,7 +703,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <div class="desk"><section class="monitor"><div class="line"><h2 id="displayTitle">FSBB 主电路</h2><span id="status"></span></div><div id="circuit"></div><div class="line"><span id="point"></span><span id="command"></span></div><p id="explanation"></p><div id="chart"></div><div class="transport"><button id="play">播放</button><label class="scrub"><input type="range" id="scrub" min="0" max="1000" value="180" aria-label="模拟时间"><output for="scrub" id="time"></output></label><button id="step">下一阶段</button></div></section><div class="stats"></div></div></div>
 </section>
 </template>
-<script src="./serial.js?v=baud1"></script>
+<script src="./serial.js?v=clean12"></script>
 <script src="./wave.js?v=warm3"></script>
 <script src="./power.js?v=1"></script>
 <script src="./dc-chapter.js?v=1"></script>
@@ -710,13 +711,13 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <script src="./models.js?v=fsbb2"></script>
 <script src="./studio.js?v=fsbb2"></script>
 <script src="./workbench.js?v=warm3"></script>
-<script src="./lcc-design.js?v=4"></script>
-<script src="./wireless.js?v=learn2"></script>
+<script src="./lcc-design.js?v=clean12"></script>
+<script src="./wireless.js?v=clean12"></script>
 <script src="./protocols.js?v=warm3"></script>
 <script src="./components.js?v=devices4"></script>
-<script src="./switching.js?v=ch78b"></script>
+<script src="./switching.js?v=clean12"></script>
 <script src="./modern.js?v=pid-section"></script>
-<script src="./power-devices.js?v=types2"></script>
+<script src="./power-devices.js?v=clean12"></script>
 <script>
 const $ = selector => document.querySelector(selector);
 const pi = Math.PI;
@@ -1343,10 +1344,10 @@ addNote("inverter","svpwm","SVPWM 空间矢量脉宽调制","三相逆变桥只�
 <label>直流母线电压 <output></output><input type="range" min="24" max="800" step="1" value="300"></label>
 <label>开关频率 <output></output><input type="range" min="1" max="40" step="1" value="10"></label>
 <small class="sv-hint"></small></div></div>
-<small>橙色箭头为参考矢量，粗实线和虚线为两个相邻矢量按时间加权后的分量。虚线圆表示线性调制上限。播放速度已放慢。</small>
+<small>橙色箭头为参考矢量，粗实线和虚线为加权分量，虚线圆为线性调制上限。</small>
 <div class="sv-info"></div><div class="sv-time"></div>
 <div class="sv-seq"></div><svg class="sv-wave" viewBox="0 0 360 146" role="img" aria-label="一个开关周期内 A、B、C 三个上桥臂的理想开关脉冲"></svg>
-<div class="sv-duty"></div><small>上管占空比 · 高电平表示上管导通。零时长的段会合并，窄脉冲的状态码见上方序列。降低母线电压时，参考峰值会自动限制在线性区内。</small>
+<div class="sv-duty"></div><small>高电平表示上管导通。参考峰值自动限制在线性区内。</small>
 </section>
 <h3>从三个桥臂读出八种状态</h3>
 <p>三相两电平电压型逆变器有 A、B、C 三个桥臂，每个桥臂有一对上下开关。理想互补时，上管导通记为 1，下管导通记为 0。按 A、B、C 的顺序写成三个二进制位，共有 2³ = 8 种组合。以下忽略死区和器件压降，负载为对称星形连接，中性点 N 悬浮。</p>
@@ -1870,7 +1871,7 @@ function mountPID(host,buck){
       all(".lab-read b").forEach((b,i)=>b.textContent=values[i]);
       state.textContent="峰值 "+fmt(peak)+"　末值 "+fmt(data[800]);
       current={data,t,model:model.textContent};save.disabled=false;
-      note.textContent=baseline?(ref?"青色虚线 · 已保存响应":"对比已隐藏，时长请设回 "+fmt(baseline.t)+" s"):"";
+      note.textContent=baseline?(ref?"┄ 对比":"对比需设为 "+fmt(baseline.t)+" s"):"";
       const style=getComputedStyle(host),ink=style.getPropertyValue("--muted"),accent=style.getPropertyValue("--accent");
       const X=v=>54+(w-72)*v,Y=v=>h-36-(h-60)*(v-lo)/(hi-lo);
       ctx.font="11px monospace";ctx.textAlign="right";ctx.fillStyle=ink;
@@ -1926,7 +1927,7 @@ function mountPID(host,buck){
       [.01,5,0].forEach((v,i)=>gains[i].value=ranges[i].value=v);
       time.value=".04";
       host.insertAdjacentHTML("afterbegin",'<a class="pid-back" href="#note-buck-model">← Buck 小信号模型</a>');
-      $("h2").insertAdjacentHTML("afterend",'<p class="pid-note">已导入 Buck · '+l+' µH / '+c+' µF，输入 24 V，负载 6 Ω。初始 PI 参数用于观察小信号响应，恢复默认将切回通用模型。</p>');
+      $("h2").insertAdjacentHTML("afterend",'<p class="pid-note">已导入 Buck · '+l+' µH / '+c+' µF，输入 24 V，负载 6 Ω。恢复默认将切回通用模型。</p>');
       $(".pid-reset").addEventListener("click",()=>{$(".pid-note")?.remove();$(".pid-back")?.remove();if(location.hash.startsWith("#pid-buck-"))history.replaceState(history.state,"","#pid")});
     }
   }
