@@ -145,6 +145,9 @@
   const study=document.getElementById("study-space");
   if(study)meteorShower(study.querySelector(".vc-rain"),true);
 
+  const readerSky=document.getElementById('reader-sky');
+  if(readerSky)meteorShower(readerSky.querySelector('.vc-rain'),true);
+
   // Displace the current flight path, never its clock or starting point.
   let orbitWell=null;
   function bend(well,x,y){
@@ -158,7 +161,7 @@
   }
 
   // A single transient canvas keeps repeated clicks bounded and leaves hit testing alone.
-  function installVortex(home){
+  function installVortex(home,events=home){
     const layer=document.createElement("canvas");
     layer.setAttribute("aria-hidden","true");
     layer.style.cssText="position:absolute;z-index:4;pointer-events:none;user-select:none";
@@ -251,17 +254,21 @@
       g.strokeStyle="#edffff";g.lineWidth=1.8;g.shadowColor="#62e8ff";g.shadowBlur=6*unit;g.stroke();g.shadowBlur=0;
       frame=requestAnimationFrame(draw);
     }
-    home.addEventListener("pointerdown",e=>{
+    events.addEventListener("pointerdown",e=>{
+      if(home===readerSky&&(document.documentElement.classList.contains('on-landing')||
+        e.target.closest('header,dialog,canvas,svg,figure,table,pre,code,p,li,h1,h2,h3,h4,blockquote,.formula,.drawing,.arm-box,.studio,.gallery,[role="slider"],[role="tab"],[draggable="true"]'))){
+        down=null;return;
+      }
       down=e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null;
     },{passive:true});
-    home.addEventListener("pointercancel",()=>{down=null});
-    home.addEventListener("click",e=>{
+    events.addEventListener("pointercancel",()=>{down=null});
+    events.addEventListener("click",e=>{
       const point=down;down=null;
       if(!point||e.defaultPrevented||motion.matches||e.button!==0||
         e.target.closest("[data-device],a,button,input,select,textarea,summary,label,dialog,[role=button],[contenteditable],#screen,#wave,#settings,.composer,.console,.views")||
         Math.hypot(e.clientX-point[0],e.clientY-point[1])>8||window.getSelection()?.isCollapsed===false)return;
       stop();
-      const rect=home.getBoundingClientRect(),size=Math.round(Math.min(338,rect.width*.65,rect.height*.63));
+      const rect=home.getBoundingClientRect(),size=Math.round(.8*Math.min(338,rect.width*.65,rect.height*.63));
       if(size<1)return;
       const radius=size*.6;
       well={x:e.clientX-rect.left,y:e.clientY-rect.top,radius,strength:0};
@@ -289,6 +296,7 @@
   }
   installVortex(document.getElementById("home"));
   if(study)installVortex(study);
+  if(readerSky)installVortex(readerSky,document.body);
 
 
   const coil=document.getElementById("coil"), ctx=coil.getContext("2d");
