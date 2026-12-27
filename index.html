@@ -400,7 +400,38 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 #pid .lab-guide{font-size:14px}
 #pid .pid-panel{padding:13px}
 }
-</style></head>
+</style><style>
+.sw-lab,.sw-circuit{border:1px solid var(--line);border-radius:20px;background:var(--panel);margin:22px 0;padding:clamp(13px,3vw,23px);--sw-warm:#ad5217}
+[data-theme=dark] .sw-lab{--sw-warm:#ffbf80}
+.sw-top,.sw-legend,.sw-modes,.sw-links{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.sw-top{justify-content:space-between}
+.sw-top strong{font-size:17px}
+.sw-lab button{padding:8px 12px;font-size:14px;border-radius:10px;color:var(--muted);border:1px solid var(--line)}
+.sw-lab button:hover,.sw-lab button[aria-pressed=true]{color:var(--accent);background:var(--soft)}
+.sw-modes{margin-top:12px;gap:6px}
+.sw-legend,.sw-tag,.sw-hint,.sw-links,.sw-circuit figcaption{font-size:14px;line-height:1.7;color:var(--muted)}
+.sw-legend{margin:16px 0 6px;font-weight:600}
+.sw-lab svg,.sw-circuit svg{display:block;width:100%;height:auto}
+.sw-lab svg{background:var(--page);border-radius:12px;padding:6px}
+.sw-controls,.sw-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px 24px;margin:16px 0}
+.sw-controls label{display:grid;grid-template-columns:1fr auto;font-size:15px;align-items:center}
+.sw-controls input{grid-column:1/-1;accent-color:var(--sky);width:100%;height:30px;cursor:pointer;margin:2px 0 0}
+.sw-controls output,.sw-values b{font:600 15px var(--mono);color:var(--sky)}
+.sw-values{grid-template-columns:1fr 1fr;gap:9px}
+.sw-values div{background:var(--soft);border-radius:13px;color:var(--muted);font-size:13px;padding:10px 13px;min-width:0}
+.sw-values b{display:block;color:var(--accent);font-size:clamp(15px,3vw,20px);margin-top:4px}
+.sw-circuit svg{max-width:490px;margin:auto}.sw-text{font-size:16px;stroke:none;fill:var(--ink)}.sw-arrow{stroke:var(--sky);stroke-width:3}
+.sw-circuit figcaption{margin-top:8px}
+.sw-links{margin:22px 0}.sw-links a,.sw-quiz summary{color:var(--accent)}
+.sw-quiz{border-left:3px solid var(--sky);padding:12px 16px;background:var(--panel);border-radius:0 12px 12px 0;margin:26px 0}
+.sw-quiz summary{cursor:pointer;font-weight:600}
+#reader .sw-group{margin:32px 0 0;font-size:21px}
+#reader .sw-row{display:block;padding:16px 4px}
+#reader .sw-row small{font:13px/1.6 var(--mono);color:var(--sky)}
+#reader .sw-eq{font:500 clamp(16px,2vw,19px)/1.85 system-ui;padding:16px 20px}
+@media(max-width:440px){.sw-top strong{font-size:15px}.sw-lab button{padding:8px;font-size:13px}.sw-legend{font-size:12px;gap:5px 10px}.sw-values div{padding:9px}}
+</style>
+</head>
 <body>
 <a class="skip" href="#main">跳至正文</a><header><nav class="wrap">
 <a href="#home" class="brand" aria-label="Volt Curr Notes 维C首页"><span class="mark" aria-hidden="true"></span>Volt Curr Notes</a>
@@ -766,6 +797,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <script src="./wireless.js?v=learn2"></script>
 <script src="./protocols.js?v=warm3"></script>
 <script src="./components.js?v=devices4"></script>
+<script src="./switching.js?v=ch78"></script>
 <script src="./modern.js?v=pid-section"></script>
 <script src="./power-devices.js?v=types2"></script>
 <script>
@@ -1172,6 +1204,8 @@ const sections = [
   ["inverter","DC-AC逆变电路","电压型与电流型、SVPWM、三电平与并网"],
   ["dc","DC-DC 直流变流电路","直接斩波、单端与双端隔离、LLC 与交错并联"],
   ["ac-ac","AC-AC 交流变流电路","单相与三相调压、调功及直接与间接变频"],
+  ["pwm","脉宽调制技术","PWM 采样、谐波与电流跟踪"],
+  ["soft","软开关与谐振","ZVS、ZCS 与谐振换流"],
   ["methods","电力电子数学方法","傅里叶级数、坐标变换与对称分量"],
   ["dynamics","变换器建模与控制","小信号模型、PWM 增益与稳定性"],
   ["wireless","无线充电","六种拓扑对比、互感测量与载波通信"],
@@ -1544,6 +1578,8 @@ byTopic.get("wireless").notes.sort((a,b)=>orderOf(a)-orderOf(b));
 for(const [id,label,title,intro,body] of dcChapter.pages)addNote("dc",id,title,intro,body);
 if(typeof modernPower!=="undefined")modernPower.register(addNote);
 else {byTopic.delete("methods");byTopic.delete("dynamics")}
+if(typeof switchingNotes!=="undefined")switchingNotes.register(addNote);
+else {byTopic.delete("pwm");byTopic.delete("soft")}
 const topics=Array.from(byTopic.values());
 const chapters=topics.flatMap(topic=>topic.notes);
 const pidTool={href:"#pid",group:"学习工具",title:"PID 调参",intro:"编辑传递函数，对比闭环阶跃响应",body:"PID 控制器 调节 仿真 比例 积分 微分"};
@@ -1558,6 +1594,8 @@ function listLink(note,includeGroup=false){
 }
 // All topic symbols share the same 3–21 drawing bounds in the 24 × 24 viewBox.
 const symbols={
+  pwm:"M2 18h2V6h2v12h3V6h6v12h3V6h2v12h2",
+  soft:"M2 5h4c6 0 5 14 11 14h5M2 19h4c6 0 5-14 11-14h5M12 3v2m0 14v2",
   methods:"M3 12h18M12 3v18M3 12Q7 -3 12 12T21 12",
   dynamics:"M3 3v18h18 M4 19C7 19 6 3 10 4S13 14 16 10Q18 8 21 9",
   "power-devices":"M3 3h18v13H3z M7 16v5m5-5v5m5-5v5 M13 5.5l-5 5h5l-2 3 5-5h-5z",
@@ -1612,6 +1650,7 @@ function readCircuit(note){
   exercise(slug,article.querySelector(".gallery"));
 }
 function readTopic(topic){
+  if(topic.key==="pwm"||topic.key==="soft")return switchingNotes.directory(article,topic);
   if(topic.key==="power-devices"){
     powerDevices.directory(article,topic);
     for(const n of topic.notes.filter(n=>n.modern))article.append(listLink(n));
@@ -1668,6 +1707,7 @@ function readNote(note){
     (note.id==="note-inductor"?'<img class="photo" src="coil.jpg" alt="铜线绕制的环形电感">':"")+
     note.body.replaceAll("h3>","h2>")+'<a class="next" href="#'+(next||back).id+'">'+
     (next?"下一篇 · "+next.title+(device?"":" →"):dc?"返回 FSBB 电路 →":"返回"+topic.group+"目录")+'</a>';
+  if(note.switching)return switchingNotes.mount(article,note,chapters);
   if(note.id==="note-topologies")wirelessLab.bind(article);
   if(note.id==="note-lcc-design")lccDesign.bind(article);
   if(note.id==="note-lcc-lcc-design")lccDesign.dual.bind(article);
