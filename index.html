@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="./vc-tab.svg?v=e1-a1">
 <meta name="theme-color" content="#0e1020">
 <title>伏光手记 | Volt Curr Notes</title>
-<meta name="description" content="我的电力电子学习手记。从电路基础器件到电能变换、通信协议与无线充电，配有在线串口助手。用波形、计算例题与交互实验读懂电路。">
+<meta name="description" content="我的电力电子学习手记。从电路基础器件到电能变换、通信协议与无线充电，配有在线串口助手和 PID 调参工具。用波形、计算例题与交互实验读懂电路。">
 <script>
 (() => {
   const root=document.documentElement;
@@ -262,31 +262,24 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 }
 @media(max-width:340px){#reader .dc-nav .dc-row:has(a:nth-of-type(3)){grid-template-columns:1fr 1fr 1.45fr}}
 
-#home .arm-entry{position:absolute;right:0;top:18px;z-index:5;display:inline-flex;align-items:center;gap:7px;padding:10px 15px;border-radius:30px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:14px;transition:color .14s,background-color .14s,border-color .14s,opacity .1s}
-
-.arm-entry svg{color:var(--accent)}
-#reader.arm-page{max-width:1120px;padding-top:20px}
-#reader.arm-page h1{margin:12px 0 24px;font-size:clamp(26px,4vw,39px)}
-.arm-box{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px}
-.arm-view,.arm-panel{border:1px solid var(--line);border-radius:23px;overflow:hidden;background:var(--panel)}
-.arm-view{position:relative;min-height:480px;background:radial-gradient(ellipse at 50% 30%,var(--soft),var(--panel))}
-.arm-view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-.arm-view canvas:active{cursor:grabbing}
-.arm-camera,.arm-xyz{position:absolute;left:50%;transform:translateX(-50%);white-space:pre;display:flex;align-items:center;gap:5px}
-.arm-camera{top:12px;background:var(--panel);border-radius:16px;padding:4px}
-.arm-box button{border-radius:12px;color:var(--muted);padding:9px 13px;font-size:14px}
-.arm-box button:hover,.arm-camera button[aria-pressed=true]{color:var(--accent);background:var(--soft)}
-.arm-xyz{bottom:14px;font:13px var(--mono);color:var(--ink);background:var(--panel);padding:8px 12px;border-radius:14px;pointer-events:none}
-.arm-panel{padding:19px 21px;display:grid;gap:14px}
-.arm-head,.arm-panel label{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
-.arm-panel label{font-size:15px;gap:7px}
-.arm-panel label b{color:var(--axis);display:inline-block;width:24px}
-.arm-panel output{font:600 15px var(--mono);color:var(--axis)}
-.arm-panel input[type=range]{width:100%;margin:0;height:24px;accent-color:var(--axis);cursor:pointer}
-.arm-panel .arm-run{width:100%;background:var(--soft);color:var(--accent);font-weight:600;min-height:44px}
-.arm-note,.arm-details{font-size:15px;line-height:1.8;margin:17px 0;color:var(--muted)}
-.arm-details summary{cursor:pointer;color:var(--accent)}
-@media(max-width:850px){.arm-box{grid-template-columns:1fr}.arm-view{min-height:0;height:clamp(300px,46vh,450px)}.arm-panel{gap:9px;padding:14px 18px}.arm-xyz{font-size:11px}.arm-camera button{font-size:13px;padding:7px 10px}#home .arm-entry{font-size:13px;padding:7px 11px;top:9px}#home .cover{padding-top:54px}}
+#pid{display:flex;flex-direction:column;justify-content:center;padding-block:clamp(26px,4vh,52px)}
+#pid h2{font-size:clamp(29px,2.55vw,38px);margin:0 0 8px}
+#pid .pid-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:24px}
+#pid .pid-foot a{color:var(--accent)}
+#pid .pid-back{color:var(--accent);margin-bottom:10px;align-self:flex-start}
+.pid-box{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px}
+.pid-panel{border:1px solid var(--line);border-radius:23px;background:var(--panel);padding:19px 21px;display:grid;gap:14px}
+.pid-box button{border-radius:12px;color:var(--muted);padding:9px 13px;font-size:14px}
+.pid-box button:hover{color:var(--accent);background:var(--soft)}
+.pid-head,.pid-panel label{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.pid-panel label{font-size:15px;gap:7px}
+.pid-panel input[type=range]{width:100%;margin:0;height:24px;accent-color:var(--axis);cursor:pointer}
+.pid-note,.pid-details{font-size:15px;line-height:1.8;margin:10px 0;color:var(--muted)}
+.pid-details summary{cursor:pointer;color:var(--accent)}
+@media(max-width:850px){.pid-box{grid-template-columns:minmax(0,1fr)}.pid-panel{gap:9px;padding:14px 18px}}
+@media(max-width:680px){header .brand{font-size:0;gap:0;min-width:34px}header .mark{width:34px}header .links{font-size:clamp(12px,3.2vw,14px);gap:clamp(6px,2.2vw,14px)}}
+@media(max-width:374px){header nav.wrap{width:96%}header .links{gap:6px;font-size:12px}header .utilities button:is(.round,.find){width:32px}header .brand,header .mark{width:29px;min-width:29px}}
+@media(max-width:319px){header .brand{display:none}}
 </style>
 <link href="./wireless.css?v=1" rel="stylesheet">
 <link href="./protocols.css?v=vc10" rel="stylesheet">
@@ -304,20 +297,14 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 .device-tile:hover{box-shadow:none}
 :is(a[href],button:enabled,summary,[role=button],[role=tab]):not([aria-disabled=true]):active{opacity:.8;transition-duration:50ms}
 @media (hover:hover) and (pointer:fine){
-  #home .arm-entry:hover{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background-color:var(--hover)}
   .views button:hover,summary:hover{color:var(--accent)}
 }
 </style>
 <style>
-#home .lab-links{position:absolute;right:0;top:15px;display:flex;align-items:center;gap:9px;z-index:5}
-#home .lab-links .arm-entry{position:relative;top:auto;white-space:nowrap}
-@media(max-width:850px){#home .lab-links{top:8px;gap:5px}#home .lab-links .arm-entry{gap:4px;padding:8px;font-size:12px}.lab-links svg{width:17px;height:17px}}
-@media(max-width:385px){#home .lab-links .arm-entry{padding:8px 6px;gap:3px}.lab-links svg{width:14px}}
-@media(max-width:326px){.lab-links svg{display:none}}
 .pid-left{display:grid;gap:16px;min-width:0;grid-template-rows:1fr auto}
 .pid-left section:first-child{grid-template-rows:auto 1fr auto}
 .pid-left canvas{display:block;width:100%;height:clamp(245px,37vh,390px);min-height:245px}
-.pid-box .arm-panel{min-width:0;grid-template-columns:minmax(0,1fr)}
+.pid-box .pid-panel{min-width:0;grid-template-columns:minmax(0,1fr)}
 .pid-box input:not([type=range]){min-width:0;width:68%;background:var(--soft);color:var(--ink);font:15px var(--mono);border:1px solid var(--line);border-radius:10px;padding:7px 9px}
 .pid-box input[type=number]{width:40%}
 .pid-box .pid-choice{display:flex;background:var(--soft);padding:3px;border-radius:14px}
@@ -359,10 +346,9 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 @media(max-width:540px){.mp-tabs button,.mp-links a{padding:7px 9px;font-size:13px}.mp-fig dl div{padding:8px;flex-basis:76px}.mp-fig dd{font-size:14px}.mp-fig dt{font-size:12px}.mp-fig svg text{font-weight:500}.mp-links b{flex-basis:100%}}
 </style>
 <style>
-/* Leave space for both rings and the upper-right simulator links. */
-#home .cover{width:min(1320px,92%);padding-block:74px 20px;grid-template-columns:minmax(0,36fr) minmax(0,64fr)}
+#home .cover{width:min(1320px,92%);padding-block:24px;grid-template-columns:minmax(0,36fr) minmax(0,64fr)}
 #home .cover-heading{font-size:clamp(44px,6.55vw,94px)}
-#home .coil{margin:0;width:min(100%,calc((var(--screen) - 94px)*1.31))}
+#home .coil{margin:0;width:min(100%,calc((var(--screen) - 48px)*1.31))}
 #home .intro .actions{flex-wrap:wrap}
 #home .parts [data-device] .part-hit{cursor:help}
 .orbit-hint{
@@ -377,14 +363,14 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
   #home .intro .actions>*{padding-inline:12px;gap:6px}
 }
 @media(max-width:760px) and (min-height:665px) and (orientation:portrait),(max-width:1024px) and (max-aspect-ratio:4/5),(max-width:600px){
-  #home .cover{grid-template-columns:100%;width:94%;padding-block:58px 16px;gap:clamp(14px,4vh,44px)}
+  #home .cover{grid-template-columns:100%;width:94%;padding-block:16px;gap:clamp(14px,4vh,44px)}
   #home .cover-heading{font-size:clamp(42px,12vw,78px)}
   #home .coil{width:min(100%,750px,calc((var(--screen) - var(--text-space) - 30px)*1.31));min-width:min(100%,276px)}
   #home .intro .actions>*{padding-inline:16px}
 }
 @media(min-width:601px) and (max-height:520px){
-  #home .cover{padding-block:52px 6px}
-  #home .coil{width:min(100%,calc((var(--screen) - 58px)*1.31))}
+  #home .cover{padding-block:8px}
+  #home .coil{width:min(100%,calc((var(--screen) - 16px)*1.31))}
   #home .cover-heading{font-size:min(6vw,16vh)}
 }
 </style>
@@ -397,38 +383,28 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 .lab-read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
 .lab-read>div{padding:13px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);font-size:13px;color:var(--muted)}
 .lab-read b{display:block;font:600 18px/1.6 var(--mono);color:var(--sky);overflow-wrap:anywhere}
-.lab-read i{display:block;height:5px;background:var(--line);border-radius:6px;overflow:hidden}
-.lab-read i:before{display:block;content:"";width:var(--power);background:var(--accent);height:100%}
 .lab-guide{margin:0 0 16px;color:var(--muted);font-size:15px;line-height:1.7}
 .lab-guide strong,.lab-actions small{color:var(--sky)}
-#reader.arm-page h1{margin-bottom:8px}
-.arm-panel[hidden],.arm-panel [hidden]{display:none!important}
+.pid-panel[hidden],.pid-panel [hidden]{display:none!important}
 .pid-left canvas{cursor:crosshair;touch-action:pan-y}
 .pid-left .pid-key{white-space:normal}
-.pid-left .arm-head{gap:5px}
-.pid-box .arm-panel,.pid-left{min-width:0}
-#reader .lab-actions button{padding:7px 11px}
-.lab-extra label+label{margin-top:12px}
-.arm-panel{align-content:start}
-.arm-panel .arm-run{align-self:end}
-.lab-caption{font:13px/1.6 var(--mono);color:var(--sky);overflow-wrap:anywhere}
+.pid-left .pid-head{gap:5px}
+.pid-box .pid-panel,.pid-left{min-width:0}
+#pid .lab-actions button{padding:7px 11px}
+.pid-panel{align-content:start}
 @media(max-width:680px){
 .lab-read{grid-template-columns:1fr 1fr;gap:7px}
 .lab-strip button{font-size:13px;padding:7px 10px}
 .lab-read>div{padding:10px}
 .lab-read b{font-size:16px}
-#reader .lab-guide{font-size:14px}
-#reader .arm-camera button{padding:8px}
-#reader .arm-xyz{white-space:normal;text-align:center;width:max-content;max-width:96%}
-#reader .arm-panel{padding:13px}
-#home .lab-links{gap:4px}
-#home .lab-links .arm-entry{font-size:clamp(10px,3.1vw,12px);padding:8px 6px}
+#pid .lab-guide{font-size:14px}
+#pid .pid-panel{padding:13px}
 }
 </style></head>
 <body>
 <a class="skip" href="#main">跳至正文</a><header><nav class="wrap">
 <a href="#home" class="brand" aria-label="Volt Curr Notes 维C首页"><span class="mark" aria-hidden="true"></span>Volt Curr Notes</a>
-<div class="links"><a href="#home">维C首页</a><a href="#notes">学习笔记</a><a href="#serial">串口助手</a></div>
+<div class="links"><a href="#home">维C首页</a><a href="#notes">学习笔记</a><a href="#serial">串口助手</a><a href="#pid">PID 调参</a></div>
 <div class="utilities"><button class="find" aria-label="搜索笔记" aria-keyshortcuts="/" title="搜索笔记 (/)"><svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><kbd aria-hidden="true">/</kbd></button><button class="round" id="help" aria-label="连接帮助" title="连接帮助"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2M12 17h.01"/></svg></button><button class="round theme" aria-label="切换夜间模式" aria-pressed="true" title="切换夜间模式"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button></div>
 </nav></header>
 <div id="reader-sky" aria-hidden="true"><div class="vc-rain"></div></div>
@@ -436,9 +412,6 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <section class="hero" id="home" aria-labelledby="cover-title">
 <div class="vc-rain" aria-hidden="true"></div>
 <div class="wrap cover">
-<div class="lab-links"><a class="arm-entry" href="#arm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 21h14M6 21l1-4h6l1 4M8 13L5 8m6 5L8 7m1-3 7 2m-7 1 6 2m3 1 2 3m-3 3 1-3 4 1"/><circle cx="10" cy="15" r="2.6"/><circle cx="6.5" cy="5.5" r="2.7"/><circle cx="17" cy="8" r="2.1"/></svg>机械臂轨迹</a>
-<a class="arm-entry" href="#drone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/><circle cx="5" cy="5" r="3.6"/><circle cx="19" cy="5" r="3.6"/><circle cx="5" cy="19" r="3.6"/><circle cx="19" cy="19" r="3.6"/><circle cx="12" cy="12" r="3"/></svg>四旋翼飞控</a>
-<a class="arm-entry" href="#pid"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M3 18C8 18 6 3 10 4S12 17 16 12Q18 9 21 10"/></svg>PID 调参</a></div>
   <div class="intro">
     <div class="cover-heading">
       <svg class="byline" viewBox="37 0 496 32" preserveAspectRatio="none" role="img" aria-label="Volt Curr Notes"
@@ -751,7 +724,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
     </div>
   </form>
   </div>
-  <div class="serial-foot"><span>串口数据仅在本机处理，刷新页面会清空记录。</span><span>© VitaminWcf</span></div>
+  <div class="serial-foot"><span>串口数据仅在本机处理，刷新页面会清空记录。</span></div>
 <dialog id="guide" aria-labelledby="guide-title">
   <div class="help-title"><h2 id="guide-title">连接帮助</h2><button id="close" class="round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
   <ol>
@@ -767,6 +740,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
   <p>bps（bits per second）表示每秒比特数。RTS（Request to Send）与 CTS（Clear to Send）用于硬件流控。UTF-8（Unicode Transformation Format, 8-bit）是字符编码。单独选择 CR（Carriage Return）时，发送内容末尾只追加回车。</p>
 </dialog>
 </section>
+<section class="wrap" id="pid" aria-labelledby="pid-title"></section>
 </div></div><article id="reader" hidden></article></main>
 <footer><div class="wrap">© VitaminWcf<a href="#home">回到顶部 ↑</a></div></footer>
 <dialog id="search-dialog" aria-labelledby="dialogTitle"><div class="line"><strong id="dialogTitle">搜索笔记</strong><button class="close round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><input type="search" name="q" id="search" autocomplete="off" aria-label="搜索笔记" placeholder="搜索标题或公式，如「谐振」…"><div id="results"></div></dialog>
@@ -792,7 +766,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <script src="./wireless.js?v=learn2"></script>
 <script src="./protocols.js?v=warm3"></script>
 <script src="./components.js?v=devices4"></script>
-<script src="./modern.js?v=1"></script>
+<script src="./modern.js?v=pid-section"></script>
 <script src="./power-devices.js?v=types2"></script>
 <script>
 const $ = selector => document.querySelector(selector);
@@ -1572,6 +1546,7 @@ if(typeof modernPower!=="undefined")modernPower.register(addNote);
 else {byTopic.delete("methods");byTopic.delete("dynamics")}
 const topics=Array.from(byTopic.values());
 const chapters=topics.flatMap(topic=>topic.notes);
+const pidTool={href:"#pid",group:"学习工具",title:"PID 调参",intro:"编辑传递函数，对比闭环阶跃响应",body:"PID 控制器 调节 仿真 比例 积分 微分"};
 const serialTool={href:"#serial",group:"学习工具",title:"串口助手",
   intro:"串口收发、实时波形与数据导出",body:"Web Serial 串口调试 UART"};
 function listLink(note,includeGroup=false){
@@ -1736,7 +1711,7 @@ function searchNotes(){
   const list=$("#results");
   list.replaceChildren();
   const matches=[];
-  const candidates=search.value.trim()?[...chapters,serialTool]:chapters;
+  const candidates=search.value.trim()?[...chapters,serialTool,pidTool]:chapters;
   for(const note of candidates){
     const text=normalizeTerm(note.group+note.title+note.intro+note.body.replace(/<[^>]+>/g,"")+
       (note.id==="note-topologies"?" 交互演示 拓扑比较 补偿电路 串串 串并 并串 并并 双边LCC 选型 调谐":"")+
@@ -1764,9 +1739,9 @@ modal.onclick=event=>{
 const homeTitle=document.title;
 const landing=$("#landing");
 const root=document.documentElement;
-const panels=[$("#home"),$("#notes"),$("#serial")];
+const panels=[$("#home"),$("#notes"),$("#serial"),$("#pid")];
 const navLinks=document.querySelectorAll(".links a");
-const titles={home:homeTitle,notes:"学习笔记 · Volt Curr Notes",serial:"串口助手 · Volt Curr Notes"};
+const titles={home:homeTitle,notes:"学习笔记 · Volt Curr Notes",serial:"串口助手 · Volt Curr Notes",pid:"PID 调参 · Volt Curr Notes"};
 const headerBar=$("header");
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
 let scrollTimer=0,alignFrame=0,holding=false;
@@ -1788,7 +1763,7 @@ function sectionAtCenter(){
   const top=headerBar.getBoundingClientRect().bottom;
   const bottom=document.documentElement.clientHeight;
   const middle=(top+bottom)/2;
-  const panel=panels.find(el=>el.getBoundingClientRect().bottom>middle)||panels[2];
+  const panel=panels.find(el=>el.getBoundingClientRect().bottom>middle)||panels[panels.length-1];
   const rect=panel.getBoundingClientRect();
   // A tall section can completely cover the viewport at many different offsets.
   // Keep those offsets intact, aligning only when an adjacent section peeks in.
@@ -1805,7 +1780,7 @@ function settle(){
   if(!article.hidden||holding||document.hidden||document.querySelector("dialog[open]"))return;
   const {id,distance}=sectionAtCenter();
   const hash=location.hash;
-  if(hash!=="#"+id && (hash||id!=="home") && !(hash==="#wave" && id==="serial")){
+  if(hash!=="#"+id && (hash||id!=="home") && !(hash==="#wave" && id==="serial") && !(id==="pid" && hash.startsWith("#pid-buck-"))){
     history.replaceState(history.state,"","#"+id);
   }
   if(Math.abs(distance)<2 || window.visualViewport?.scale>1)return;
@@ -1877,14 +1852,14 @@ function closedLoop(c,d,g,h){
   return [num,den];
 }
 function mountPID(host,buck){
-  host.innerHTML=`<a class="back" href="#home">← 维C首页</a><h1>PID 调参</h1>
+  host.innerHTML=`<h2 id="pid-title">PID 调参</h2>
   <p class="lab-guide">先保存当前响应，再改变一个增益。虚线保留原曲线，沿图移动可查看同一时刻的输出。</p>
   <div class="lab-strip pid-presets"><button>纯比例 P</button><button>比例积分 PI</button><button>三项 PID</button><button>微分带滤波</button></div>
-  <div class="arm-box pid-box"><div class="pid-left">
-  <section class="arm-panel"><div class="arm-head"><strong>单位阶跃响应</strong><span class="pid-key">┄ 目标 1　━ 输出</span></div>
+  <div class="pid-box"><div class="pid-left">
+  <section class="pid-panel"><div class="pid-head"><strong>单位阶跃响应</strong><span class="pid-key">┄ 目标 1　━ 输出</span></div>
   <canvas aria-label="输出随时间的变化"></canvas><div class="lab-actions"><button class="save-ref">保存对比</button><button class="clear-ref" disabled>清除对比</button><small></small></div><div class="pid-status" role="status"></div></section>
-  <section class="arm-panel"><strong>单位负反馈</strong><div class="pid-model"></div><details class="pid-reference" hidden><summary>已保存的模型</summary><div class="pid-model"></div></details></section></div>
-  <section class="arm-panel"><div class="arm-head"><strong>控制器 C(s)</strong><button class="arm-reset">恢复默认</button></div>
+  <section class="pid-panel"><strong>单位负反馈</strong><div class="pid-model"></div><details class="pid-reference" hidden><summary>已保存的模型</summary><div class="pid-model"></div></details></section></div>
+  <section class="pid-panel"><div class="pid-head"><strong>控制器 C(s)</strong><button class="pid-reset">恢复默认</button></div>
   <div class="pid-choice"><button aria-pressed="true">PID 参数</button><button aria-pressed="false">自定义 C(s)</button></div>
   <div class="pid-gains">${["Kp 比例","Ki 积分","Kd 微分"].map((v,i)=>`<label style="--axis:${["#8b87ef","#24b89c","#508bee"][i]}">${v}<input type="number" step="any" value="${[3,2,.4][i]}"><input aria-label="${v}" type="range" min="0" step="0.01" max="${i===2?5:20}" value="${[3,2,.4][i]}"></label>`).join("")}</div>
   <div class="pid-custom" hidden><label>分子<input value="0.4 3 2"></label><label>分母<input value="1 0"></label></div>
@@ -1893,8 +1868,9 @@ function mountPID(host,buck){
   <small>按 s 降幂输入系数，用空格或逗号分隔，缺项填 0。例如 1 2 1 表示 s² + 2s + 1。</small>
   <label>时长 / s<input type="number" value="10" min="0.01" max="1000" step="any"></label></section></div>
   <div class="lab-read">${["超出目标","上升时间","进入 ±2% 带","末端误差"].map(n=>`<div>${n}<b>—</b></div>`).join("")}</div>
-  <details class="arm-details"><summary>如何读图和对比？</summary><p>紫线为当前输出，浅色带为目标 1 的 ±2%。超出目标按 max(峰值 − 1, 0) 计算百分比，上升时间取首次从 0.1 到 0.9 的时间差。入带时间取最后一次越界后的首个采样点，要求保持到观察结束，不能据此判定渐近稳定。</p><p>预设只替换控制器，保留被控对象和时长。P、PI、PID 逐步加入积分和微分。微分带滤波使用 3 + 2/s + 0.4s/(0.05s+1)。保存对比后改变一个参数，观察误差和振荡如何变化。</p></details>
-  <details class="arm-details"><summary>如何更改数学模型？</summary><p>并联式 PID 为 C(s) = Kp + Ki/s + Kd·s。切到自定义可直接改控制器的分子与分母。例如 1 2 和 0.05 1 表示 (s + 2)/(0.05s + 1)。每组最多支持四阶。</p><p>闭环 T(s) = C(s)G(s) / [1 + C(s)G(s)]。按连续系统、零初始状态计算，未加入饱和与采样延迟。末值是所选时刻的输出，不能单凭有限时间曲线判断稳定性。</p></details>`;
+  <details class="pid-details"><summary>如何读图和对比？</summary><p>紫线为当前输出，浅色带为目标 1 的 ±2%。超出目标按 max(峰值 − 1, 0) 计算百分比，上升时间取首次从 0.1 到 0.9 的时间差。入带时间取最后一次越界后的首个采样点，要求保持到观察结束，不能据此判定渐近稳定。</p><p>预设只替换控制器，保留被控对象和时长。P、PI、PID 逐步加入积分和微分。微分带滤波使用 3 + 2/s + 0.4s/(0.05s+1)。保存对比后改变一个参数，观察误差和振荡如何变化。</p></details>
+  <details class="pid-details"><summary>如何更改数学模型？</summary><p>并联式 PID 为 C(s) = Kp + Ki/s + Kd·s。切到自定义可直接改控制器的分子与分母。例如 1 2 和 0.05 1 表示 (s + 2)/(0.05s + 1)。每组最多支持四阶。</p><p>闭环 T(s) = C(s)G(s) / [1 + C(s)G(s)]。按连续系统、零初始状态计算，未加入饱和与采样延迟。末值是所选时刻的输出，不能单凭有限时间曲线判断稳定性。</p></details>
+  <div class="pid-foot">© VitaminWcf<a href="#home">回到顶部 ↑</a></div>`;
   const $=s=>host.querySelector(s),all=s=>[...host.querySelectorAll(s)],canvas=$("canvas"),ctx=canvas.getContext("2d");
   const gains=all(".pid-gains input[type=number]"),ranges=all("input[type=range]"),modes=all(".pid-box .pid-choice button");
   const [cn,cd,gn,gd]=all("input:not([type])"),time=all("input[type=number]").pop();
@@ -1914,6 +1890,7 @@ function mountPID(host,buck){
   function draw(){
     const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio||1,2);
     canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+    if(!w||!h)return;
     const state=$(".pid-status"),model=$(".pid-model");
     model.textContent="";state.classList.remove("bad");
     try{
@@ -1996,237 +1973,23 @@ function mountPID(host,buck){
     if(j===3){cn.value=".55 3.1 2";cd.value=".05 1 0";cn.dataset.edited="yes"}
     mode(+(j===3))
   });
-  $(".arm-reset").onclick=()=>{baseline=null;probe=null;clear.disabled=true;$(".pid-reference").hidden=true;delete cn.dataset.edited;all("input").forEach(el=>el.value=el.defaultValue);mode(0)};
+  $(".pid-reset").onclick=()=>{baseline=null;probe=null;clear.disabled=true;$(".pid-reference").hidden=true;delete cn.dataset.edited;all("input").forEach(el=>el.value=el.defaultValue);mode(0)};
   if(buck){
     const l=+buck[1],c=+buck[2];
     if(l>=20&&l<=500&&c>=50&&c<=1000){
       gn.value="24";gd.value=(l*c*1e-12).toExponential(4)+" "+(l*1e-6/6).toExponential(4)+" 1";
       [.01,5,0].forEach((v,i)=>gains[i].value=ranges[i].value=v);
       time.value=".04";
-      $(".back").href="#note-buck-model";$(".back").textContent="← Buck 小信号模型";
-      $("h1").insertAdjacentHTML("afterend",'<p class="arm-note">已导入 Buck · '+l+' µH / '+c+' µF，输入 24 V，负载 6 Ω。初始 PI 参数用于观察小信号响应，恢复默认将切回通用模型。</p>');
-      $(".arm-reset").addEventListener("click",()=>$("h1 + .arm-note")?.remove());
+      host.insertAdjacentHTML("afterbegin",'<a class="pid-back" href="#note-buck-model">← Buck 小信号模型</a>');
+      $("h2").insertAdjacentHTML("afterend",'<p class="pid-note">已导入 Buck · '+l+' µH / '+c+' µF，输入 24 V，负载 6 Ω。初始 PI 参数用于观察小信号响应，恢复默认将切回通用模型。</p>');
+      $(".pid-reset").addEventListener("click",()=>{$(".pid-note")?.remove();$(".pid-back")?.remove();if(location.hash.startsWith("#pid-buck-"))history.replaceState(history.state,"","#pid")});
     }
   }
   const ro=new ResizeObserver(draw),mo=new MutationObserver(draw);ro.observe(canvas);mo.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});draw();
-  return ()=>{ro.disconnect();mo.disconnect();host.classList.remove("arm-page")};
+  return ()=>{ro.disconnect();mo.disconnect();};
 }
-function mountArm(host,drone=false){
-  const tabs=drone?["三轴姿态","横滚","俯仰","偏航","推力混控"]:["三轴姿态","横滚","俯仰","偏航","直线插补","圆形轨迹","逆解定位"];
-  const tips=drone?[
-    "拖动视角，橙色端为机头。调整姿态，观察蓝色推力方向与竖直方向的夹角。",
-    "只改变 Roll。左右两侧的高度不同，机头方向保持不变。",
-    "只改变 Pitch。这里 Z 轴向上，正俯仰角会让机头下倾。",
-    "只改变 Yaw。俯视时观察机头绕竖直轴转动，倾角保持为零。",
-    "机身保持水平。试着增加横滚指令，观察左侧两台电机的推力如何变化。箭头表示各桨推力。"
-  ]:[
-    "拖动画面旋转视角，观察腕部姿态怎样改变夹爪中心 TCP。彩色箭头分别是末端 X、Y、Z 轴。",
-    "绕工具 X 轴旋转夹爪。TCP 在这条轴线上，所以坐标不变。",
-    "绕 Y 轴改变俯仰角，观察 TCP 的高度变化。",
-    "切换到俯视图，观察夹爪绕 Z 轴转向时 TCP 的水平轨迹。",
-    "夹爪保持水平，沿线段往返。注意相同的直线位移需要肩、肘两轴同时转动。",
-    "让夹爪沿圆周运动。青色虚线是目标路径，实线记录已经走过的部分。",
-    "指定夹爪中心的 X、Z 坐标，观察肩角和肘角的逆解。目标超出关节范围时保留上一个有效姿态。"
-  ];
-  let lesson=0,clock=0,trail=[],invalid=false,forces=[2.45,2.45,2.45,2.45],angles=[0,0,0,0];
-  const extras=drone?[["单桨基准 / N",0,5,.05,2.45],["横滚差量 / N",-1,1,.05,.45],["俯仰差量 / N",-1,1,.05,0],["偏航差量 / N",-1,1,.05,0]]:[["目标 X / mm",210,620,1,418],["目标 Z / mm",130,610,1,330]];
-  const pathPoint=(m,t)=>m===4?[415+70*S(t),0,327+32*S(t)]:[418+52*C(t),0,330+52*S(t)];
-  const guided=()=>drone?lesson===4:lesson>=4;
-  const motorXY=[[-1,-1],[-1,1],[1,-1],[1,1]];
-  const metricNames=drone?["M1 · 右后 ↺","M2 · 左后 ↻","M3 · 右前 ↻","M4 · 左前 ↺"]:["肩关节","肘关节","腕点高度","水平伸距 TCP"];
-  function inverse([x,,z]){
-    const u=x-118,v=z-115,cosE=(u*u+v*v-260**2-220**2)/(2*260*220);
-    if(Math.abs(cosE)>1)return false;
-    const e=-Math.acos(cosE),q=Math.atan2(v,u)-Math.atan2(220*Math.sin(e),260+220*Math.cos(e));
-    if(q/rad<0||q/rad>135||e/rad< -150||e/rad> -10)return false;
-    fields[3].value=q/rad;fields[4].value=e/rad;return true;
-  }
-  function target(){
-    const [x,z]=extra.map(f=>+f.value);
-    return lesson===6?[x,0,z]:pathPoint(lesson,clock);
-  }
-  function update(){
-    extra.forEach(f=>f.parentElement.querySelector("output").textContent=f.value);
-    if(!drone&&guided())invalid=!inverse(target());
-    if(drone&&guided()){
-      const [b,r,p,y]=extra.map(f=>+f.value);
-      const requested=motorXY.map(([i,j])=>b+j*r-i*p-i*j*y);
-      forces=requested.map(v=>Math.max(0,Math.min(5,v)));
-      const moment=fn=>forces.reduce((sum,v,k)=>sum+fn(...motorXY[k])*v,0);
-      $(".lab-caption").textContent=(requested.some((v,k)=>v!==forces[k])?"已限幅 · ":"")+"合推力 "+moment(()=>1).toFixed(2)+" N　竖直加速度 "+(moment(()=>1)-9.8).toFixed(2)+" m/s²　力矩 X / Y / Z  "+[moment((i,j)=>.17*j),moment(i=>-.17*i),moment((i,j)=>-.02*i*j)].map(v=>v.toFixed(3)).join(" / ")+" N·m";
-    }
-  }
-  const names=drone?["Roll · 横滚","Pitch · 俯仰","Yaw · 偏航","相对高度 / cm"]:["Roll · 横滚","Pitch · 俯仰","Yaw · 偏航","肩关节","肘关节"],colors=["#ff6778","#37c898","#579dff"],init=drone?[12,-10,15,120]:[20,15,28,65,-80],bounds=drone?[55,55,180,200]:[180,90,180,90,95];
-  host.innerHTML=`<a class="back" href="#home">← 维C首页</a><h1>${drone?"四旋翼飞控":"机械臂轨迹"}</h1>
-  <div class="lab-strip">${tabs.map((v,i)=>`<button aria-pressed="${i===0}">${v}</button>`).join("")}</div>
-  <div class="lab-guide">${tips[0]}</div><div class="arm-box">
-  <div class="arm-view"><canvas aria-label="${drone?"四旋翼无人机及机体":"三维机械臂及末端"} XYZ 坐标轴，拖动可旋转观察视角"></canvas><div class="arm-camera"><button>立体图</button><button>正视图</button><button>俯视图</button></div><div class="arm-xyz"></div></div>
-  <section class="arm-panel"><div class="arm-head"><strong>${drone?"机体姿态":"末端姿态"}</strong><button class="arm-reset">恢复默认</button></div>
-  ${names.map((name,i)=>`${i===3?'<div class="arm-head link-title"><strong>'+(drone?"悬停位置":"连杆位置")+'</strong></div>':""}<label style="--axis:${colors[i]||"var(--accent)"}"><span>${i<3?'<b>'+"XYZ"[i]+'</b>':""}${name}</span><output></output><input type="range" aria-label="${name}" step="${i>=3 && !drone ? 0.001 : 1}" min="${i===3?(drone?70:0):i===4?-150:-bounds[i]}" max="${i===4?-10:!drone&&i===3?135:bounds[i]}" value="${init[i]}"></label>`).join("")}
-  <div class="lab-extra" hidden>${extras.map(([n,l,h,s,v])=>`<label>${n}<output></output><input type="range" aria-label="${n}" min="${l}" max="${h}" step="${s}" value="${v}"></label>`).join("")}</div>
-  <div class="lab-caption"></div>
-  <button class="arm-run" aria-pressed="false">播放演示</button></section></div>
-  <div class="lab-read">${metricNames.map(n=>`<div>${n}<b></b>${drone?"<i></i>":""}</div>`).join("")}</div>
-  <details class="arm-details"><summary>${drone?"怎样从推力算出力矩？":"怎样从目标点求关节角？"}</summary>
-  ${drone?`<p>混控实验使用 1 kg 机体，重力加速度取 9.8 m/s²。四桨各产生 2.45 N 时合力为零。X 朝前、Y 朝左、Z 朝上，俯视箭头为桨叶旋向。每台电机距两条水平轴各 0.17 m，桨推力限制在 0～5 N。</p><p>用 i、j 表示电机在 X、Y 方向的位置符号。单桨推力 F = 基准 + j × 横滚差量 − i × 俯仰差量 − ij × 偏航差量。力矩依次为 ΣyF、−ΣxF、−Σij × 0.02F。0.02 m 为简化反扭矩系数。混控只计算瞬时受力，不积分飞行轨迹。姿态演示固定总推力为 9.8 N，直接指定角度和高度。</p>`:`<p>定位时夹爪朝 +X，目标 TCP 为 (X, 0, Z)。先去掉 118 mm 工具长度与 115 mm 肩高，得到 u = X − 118，v = Z − 115。</p><p>由余弦定理，cos θ₂ = (u² + v² − 260² − 220²)/(2 × 260 × 220)。取负肘角，再求 θ₁ = atan2(v,u) − atan2(220 sin θ₂,260 + 220 cos θ₂)。肩角范围 0°～135°，肘角 −150°～−10°。轨迹按时间生成目标点，每帧重新求解。</p>`}</details>
-  ${drone?'<div class="arm-note">橙色旋翼一侧为机头。拖动视角，观察横滚、俯仰、偏航如何改变机体坐标轴。高度以机身中心为准。</div><details class="arm-details"><summary>四旋翼姿态与电机</summary><p>左右或前后两组旋翼的推力差产生横滚或俯仰力矩。对角旋翼同向旋转，改变两组反向旋翼的反扭矩差可控制偏航。平飞悬停时总推力与重力平衡。</p><p>采用 Z 轴向上的右手系，姿态矩阵 R = Rz(Yaw) Ry(Pitch) Rx(Roll)。这里直接设定位置和姿态，桨叶转速仅用于展示旋向，未计算气动力和飞行轨迹。</p></details>':`<div class="arm-note">拖动画面可转动视角。红、绿、蓝箭头分别表示末端的 X、Y、Z 轴。试着只调 Roll，观察夹爪绕自身轴线转动。</div>
-  <details class="arm-details"><summary>姿态角与坐标系</summary><p>以底座中心为原点，Z 轴向上，肩、肘在 XZ 平面运动。两段连杆长 260 mm 和 220 mm。腕部按 R = Rz(Yaw) Ry(Pitch) Rx(Roll) 确定相对基座的姿态，正角遵循右手定则。Yaw 绕基座 Z 轴，Pitch 绕转动后的 Y 轴，Roll 绕末端 X 轴。俯仰达到 ±90° 时，横滚和偏航的旋转轴重合。</p><p>坐标显示夹爪中心点 TCP。这里采用理想运动学模型，腕部自动补偿连杆转角。未计算碰撞、关节力矩或真实电机限制。</p></details>`}`;
-  const $=s=>host.querySelector(s),canvas=$("canvas"),ctx=canvas.getContext("2d"),extra=[...host.querySelectorAll(".lab-extra input")],fields=[...host.querySelectorAll("input")].slice(0,init.length),run=$(".arm-run"),views=[...host.querySelectorAll(".arm-camera button")];
-  
-  let az=-61,el=24,raf=0,drag=null,mode=0;
-  const rad=Math.PI/180,C=Math.cos,S=Math.sin,add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,k)=>a.map(x=>x*k),sub=(a,b)=>add(a,mul(b,-1)),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),unit=a=>mul(a,1/Math.hypot(...a)),cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a],Z=[0,0,1],Y=[0,1,0],origin=[0,0,0];
-  function draw(){
-    const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-    const d=Math.min(devicePixelRatio||1,2);
-    if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
-    ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
-    update();
-    const [r,p,y,q,e]=fields.map((f,i)=>{f.parentElement.querySelector("output").textContent=String(+Number(f.value).toFixed(2))+(drone&&i===3?" cm":"°");return f.value*rad});
-    const X1=[C(y)*C(p),S(y)*C(p),-S(p)],side=[-S(y),C(y),0],up=cross(X1,side),Y1=add(mul(side,C(r)),mul(up,S(r))),Z1=cross(X1,Y1);
-    const A=[0,0,115],B=drone?origin:add(A,[260*C(q),0,260*S(q)]),W=drone?[0,0,2*+fields[3].value]:add(B,[220*C(q+e),0,220*S(q+e)]),tool=(x,b=0,c=0)=>add(W,add(mul(X1,x),add(mul(Y1,b),mul(Z1,c)))),tcp=drone?W:tool(118);
-    $(".arm-xyz").textContent=drone?"机头 · 橙色    高度 "+fields[3].value+" cm":"TCP   "+tcp.map((v,i)=>"XYZ"[i]+" "+Math.round(v)).join("   ")+"  mm";
-    const stats=[...host.querySelectorAll(".lab-read b")];
-    if(drone){
-      if(!guided()){
-        forces.fill(2.45);
-        $(".lab-caption").textContent="倾角 "+(Math.acos(Math.min(1,Z1[2]))/rad).toFixed(1)+"°　竖直推力 "+(9.8*Z1[2]).toFixed(2)+" N / 9.80 N";
-      }
-      stats.forEach((b,i)=>{b.textContent=forces[i].toFixed(2)+" N";b.nextElementSibling.style.setProperty("--power",forces[i]*20+"%")});
-    }else{
-      [q/rad,e/rad,W[2],Math.hypot(tcp[0],tcp[1])].forEach((v,i)=>stats[i].textContent=v.toFixed(1)+(i<2?"°":" mm"));
-      $(".lab-caption").textContent=guided()?(invalid?"目标超出范围，请调整 X 或 Z":"目标 X / Z　"+target().filter((_,i)=>i!==1).map(v=>v.toFixed(1)).join(" / ")+" mm　误差 "+Math.hypot(...sub(tcp,target())).toFixed(2)+" mm"):"工具轴长 118 mm · 肩高 115 mm";
-    }
-    const a=az*rad,t=el*rad,eye=[C(a)*C(t),S(a)*C(t),S(t)],right=[-S(a),C(a),0],vertical=cross(eye,right);
-    const points=drone?[[0,0,0],[0,0,540]]:guided()?[[0,0,0],[650,0,0],[0,0,650],[650,0,650]]:[origin,A,B,W,...[right,vertical].flatMap(v=>[add(W,mul(v,212)),sub(W,mul(v,212))])];
-    const limits=v=>{const l=points.map(pt=>dot(pt,v));return [Math.min(...l)-90,Math.max(...l)+90]};
-    const [xmin,xmax]=limits(right),[ymin,ymax]=limits(vertical),k=drone?Math.min((w-26)/560,(h-84)/(guided()?650:790)):Math.min((w-18)/(xmax-xmin),(h-90)/(ymax-ymin),w/640,(h-80)/600);
-    const proj=v=>[w/2+(dot(v,right)-(xmin+xmax)/2)*k,h/2+5-(dot(v,vertical)-(ymin+ymax)/2)*k];
-    function stroke(u,v,c,l=1){ctx.beginPath();ctx.moveTo(...proj(u));ctx.lineTo(...proj(v));ctx.strokeStyle=c;ctx.lineWidth=l;ctx.stroke()}
-    const dark=document.documentElement.dataset.theme==="dark";
-    for(let i=-900;i<=900;i+=50){const c=dark?"#94baff1c":"#77604423";stroke([i,-900,0],[i,900,0],c);stroke([-900,i,0],[900,i,0],c)}
-    ctx.save();ctx.translate(...proj(origin));ctx.scale(1,Math.max(.08,S(t)));const shadow=ctx.createRadialGradient(0,0,0,0,0,k*155);shadow.addColorStop(0,"#03091ca0");shadow.addColorStop(1,"#03091c00");ctx.fillStyle=shadow;ctx.fillRect(-160*k,-160*k,320*k,320*k);ctx.restore();
-    if(!drone&&guided()){
-      const ink=getComputedStyle(host).getPropertyValue('--sky');
-      if(lesson!==6){
-        ctx.setLineDash([4,5]);
-        for(let n=0;n<96;n++)stroke(pathPoint(lesson,n*Math.PI/48),pathPoint(lesson,(n+1)*Math.PI/48),ink,1.5);
-        ctx.setLineDash([]);
-        if(!trail.length||Math.hypot(...sub(tcp,trail[trail.length-1]))>1)trail.push(tcp);
-        if(trail.length>240)trail.shift();
-        for(let n=1;n<trail.length;n++)stroke(trail[n-1],trail[n],ink,3);
-      }
-      ctx.beginPath();ctx.arc(...proj(target()),7,0,Math.PI*2);ctx.strokeStyle=invalid?'#ef795d':ink;ctx.lineWidth=2;ctx.stroke();
-    }
-    const faces=[],steel=[175,194,218],white=[225,233,247],black=[47,62,87],blue=[90,145,243],light=unit([-.3,-.55,1]);
-    function face(poly,normal,color){
-      if(dot(normal,eye)<-.00001)return;
-      const strength=.63+.44*Math.max(0,dot(normal,light))+.13*Math.pow(Math.max(0,dot(normal,unit(add(light,eye)))),12);
-      faces.push([poly.reduce((s,v)=>s+dot(v,eye),0)/poly.length,poly.map(proj),"rgb("+color.map(c=>Math.min(255,Math.round(c*strength))).join(",")+")"]);
-    }
-    function tube(u,v,R,color,end=R,N=24,ref=null,first=true,last=true){
-      const axis=unit(sub(v,u)),b=ref||unit(cross(axis,Math.abs(axis[2])>.92?Y:Z)),c=cross(axis,b),ring=Array.from({length:N},(_,i)=>{const f=2*Math.PI*i/N+Math.PI/N;return add(mul(b,C(f)),mul(c,S(f)))}),lo=ring.map(n=>add(u,mul(n,R))),hi=ring.map(n=>add(v,mul(n,end)));
-      if(first)face(lo,mul(axis,-1),color);if(last)face(hi,axis,color);
-      for(let i=0;i<N;i++){let j=(i+1)%N;face([lo[i],lo[j],hi[j],hi[i]],unit(add(ring[i],ring[j])),color)}
-    }
-    function link(u,v,R,color,end=R,N=8,ref=Y){
-      const n=Math.ceil(Math.hypot(...sub(v,u))/24);
-      for(let i=0;i<n;i++){const at=j=>add(u,mul(sub(v,u),j/n)),size=j=>R+(end-R)*j/n;tube(at(i),at(i+1),size(i),color,size(i+1),N,ref,i===0,i===n-1)}
-    }
-    if(drone){
-      const teal=[48,220,201],orange=[255,120,67];
-      const body=(z,h,r,end,c)=>tube(tool(0,0,z),tool(0,0,h),r,c,end,8,X1);
-      body(-31,-12,38,57,black);body(-12,13,59,56,steel);body(13,34,57,38,white);
-      tube(tool(44),tool(69),19,black,16,16,Y1);tube(tool(69),tool(73),12,teal,12,16,Y1);
-      for(const i of [-1,1])for(const j of [-1,1]){
-        const rotor=(z,x=0,y=0)=>tool(i*119+x,j*119+y,z),color=i>0?orange:teal;
-        link(tool(25*i,25*j),rotor(0),16,black,11,8,Z1);
-        tube(rotor(-14),rotor(14),21,steel,21,16,X1);
-        tube(rotor(14),rotor(22),21,color,20,16,X1);
-        tube(rotor(22),rotor(36),10,black,9,12,X1);
-        const angle=i*j*(.52+angles[(i+1)+(j+1)/2]);
-        for(const sign of [-1,1]){
-          const at=(u,v)=>rotor(30,sign*(u*C(angle)-v*S(angle)),sign*(u*S(angle)+v*C(angle)));
-          const blade=[at(5,-5),at(45,-14),at(90,-7),at(93,2),at(42,10),at(5,5)];
-          face(blade,Z1,white);face(blade,mul(Z1,-1),steel);
-          const tip=[at(79,-8),at(90,-7),at(93,2),at(79,4)];
-          face(tip,Z1,color);face(tip,mul(Z1,-1),color);
-        }
-        link(tool(i*32,j*32,-15),tool(i*48,j*58,-65),6,black,5,6,X1);
-        if(i===1)link(tool(-69,j*58,-65),tool(69,j*58,-65),6,steel,6,8,Z1);
-      }
-    }else{
-    const base=(z,z2,m,n,c)=>tube([0,0,z],[0,0,z2],m,c,n,40);
-    base(0,18,85,85,black);base(18,26,82,81,blue);base(26,78,78,55,white);base(78,112,53,42,black);
-    link(A,B,36,white,29);link(B,W,30,steel,20);
-    for(const [pt,R] of [[A,47],[B,39],[W,29]]){
-      const at=s=>add(pt,mul(Y,s*R));tube(at(-1.03),at(1.03),R,black);
-      for(const sign of [-1,1]){let disk=(l,h,r,col)=>tube(at(l*sign),at(h*sign),r*R,col);disk(1.03,1.12,.84,steel);disk(1.12,1.17,.63,blue);disk(1.17,1.21,.43,black);disk(1.21,1.23,.18,white)}
-    }
-    tube(tool(0),tool(40),21,black);tube(tool(39),tool(48),23,blue);tube(tool(48),tool(69),31,white,31,8,Y1);
-    for(const sign of [-1,1]){link(tool(62,sign*15),tool(86,sign*36),11,black,10,4,Z1);link(tool(86,sign*36),tool(130,sign*36),10,black,8,4,Z1);tube(tool(110,sign*29),tool(131,sign*29),5,blue,5,4,Z1)}
-    }
-    faces.sort((a,b)=>a[0]-b[0]);for(const [,poly,col] of faces){ctx.beginPath();poly.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=ctx.strokeStyle=col;ctx.lineWidth=.65;ctx.fill();ctx.stroke()}
-    function arrow(pt,v,len,i,tag){
-      const [x,y]=proj(pt),[X,Y]=proj(add(pt,mul(v,len))),ang=Math.atan2(Y-y,X-x);
-      stroke(pt,add(pt,mul(v,len)),colors[i],2.3);ctx.save();ctx.translate(X,Y);ctx.rotate(ang);ctx.fillStyle=colors[i];ctx.beginPath();ctx.moveTo(1,0);ctx.lineTo(-8,4);ctx.lineTo(-8,-4);ctx.fill();ctx.restore();
-      ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=3;ctx.strokeStyle=dark?"#101526":"#fff8ec";ctx.fillStyle=colors[i];const args=[tag,X+12*C(ang),Y+12*S(ang)];ctx.strokeText(...args);ctx.fillText(...args)
-    }
-    if(drone&&guided())motorXY.forEach(([i,j],n)=>{
-      const v=tool(i*119,j*119,36);
-      arrow(v,Z1,Math.max(.01,forces[n]*21),1,"M"+(n+1));
-    });
-    if(!drone||!guided())[X1,Y1,Z1].forEach((v,i)=>arrow(tcp,v,drone?142:94,i,"XYZ"[i]));
-    views.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===mode)));
-  }
-  const buttons=[...host.querySelectorAll(".lab-strip button")];
-  function stop(){
-    cancelAnimationFrame(raf);raf=0;
-    run.textContent=clock?"继续演示":"播放演示";run.setAttribute("aria-pressed","false")
-  }
-  function view(i){mode=i;[az,el]=[[-61,24],[-90,0],[-90,90]][i];draw()}
-  views.forEach((b,i)=>b.onclick=()=>view(i));
-  function select(i){
-    stop();lesson=i;clock=0;angles.fill(0);trail=[];invalid=false;
-    buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
-    $(".lab-guide").textContent=tips[i];
-    fields.forEach((f,j)=>{
-      f.value=i&&j<3?(i===j+1?30:0):init[j];
-      f.parentElement.hidden=guided()||!!(i&&j<3&&i!==j+1);
-    });
-    extra.forEach(f=>f.value=f.defaultValue);
-    $(".lab-extra").hidden=!(drone?guided():i===6);
-    $(".link-title").hidden=guided();
-    run.hidden=i===6;stop();
-    view(i===3?2:(!drone&&guided()?1:0));
-  }
-  buttons.forEach((b,i)=>b.onclick=()=>select(i));
-  fields.forEach(f=>f.oninput=()=>{clock=0;stop();draw()});
-  extra.forEach(f=>f.oninput=draw);
-  $(".arm-reset").onclick=()=>select(0);
-  let old;
-  run.onclick=()=>{
-    if(raf)return stop();
-    let last=performance.now();
-    if(!clock)old=fields.map(f=>+f.value);
-    run.textContent="暂停演示";run.setAttribute("aria-pressed","true");
-    function tick(now){
-      const dt=Math.min(.08,(now-last)/1000);last=now;clock+=dt;
-      const t=clock,z=Math.min(1,t);
-      if(!guided()){
-        const values=drone?[24*S(t*1.2),20*S(t*.83),90*S(t*.59),135+35*S(t)]:[105*S(t*1.2),46*S(t*.83),80*S(t*.59)];
-        values.forEach((v,i)=>{if(!lesson||i===lesson-1)fields[i].value=old[i]*(1-z)+z*v});
-      }
-      if(drone)forces.forEach((v,i)=>angles[i]+=dt*10*Math.sqrt(v/2.45));
-      draw();raf=requestAnimationFrame(tick)
-    }
-    raf=requestAnimationFrame(tick)
-  };
-  canvas.onpointerdown=ev=>{canvas.setPointerCapture(ev.pointerId);drag=[ev.clientX,ev.clientY,az,el]};
-  canvas.onpointermove=ev=>{if(!drag)return;mode=-1;az=drag[2]-(ev.clientX-drag[0])*.5;el=Math.min(90,Math.max(0,drag[3]+(ev.clientY-drag[1])*.4));draw()};
-  canvas.onlostpointercapture=()=>drag=null;
-  const resize=new ResizeObserver(draw),theme=new MutationObserver(draw);resize.observe(canvas);theme.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});select(0);
-  return ()=>{stop();resize.disconnect();theme.disconnect();host.classList.remove("arm-page")};
-}
+const pidHost=$("#pid");
+let disposePID;
 function route(){
   cancelAlignment();
   const hash=location.hash.slice(1);
@@ -2234,12 +1997,6 @@ function route(){
   const id=buck?"pid":hash;
   if(id==="main")return;
   if(stopStudio){stopStudio();stopStudio=null}
-  if(["arm","drone","pid"].includes(id)){
-    article.hidden=false;landing.hidden=true;root.classList.remove("on-landing");selectSection(id);
-    document.title=({arm:"机械臂轨迹",drone:"四旋翼飞控",pid:"PID 调参"})[id]+" · Volt Curr Notes";
-    article.classList.add("arm-page");stopStudio=id==="pid"?mountPID(article,buck):mountArm(article,id==="drone");
-    scrollTo(0,0);article.querySelector(".back").focus({preventScroll:true});return;
-  }
   const note=chapters.find(item=>item.id===id);
   const topic=topics.find(item=>item.id===id);
   article.hidden=!(note||topic);
@@ -2256,7 +2013,8 @@ function route(){
   }
   article.replaceChildren();
   // Old note bookmarks should still land on the directory.
-  const target=id==="serial"||id==="wave"?"serial":
+  if(!disposePID||buck){disposePID?.();disposePID=mountPID(pidHost,buck)}
+  const target=id==="pid"?"pid":id==="serial"||id==="wave"?"serial":
     (id==="notes"||id==="demos"||/^(topic|note)-/.test(id))?"notes":"home";
   selectSection(target);
   if(id==="wave")$("#waveView").click();
@@ -2291,7 +2049,7 @@ addEventListener("blur",()=>{holding=false;cancelAlignment()});
 route();
 $(".cover-search").onclick=()=>$(".find").click();
 </script>
-<script src="./cover.js?v=vortex-themes1"></script>
+<script src="./cover.js?v=pid-section"></script>
 
 </body>
 </html>
