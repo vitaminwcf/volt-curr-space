@@ -6,7 +6,8 @@
 <link rel="icon" type="image/png" sizes="64x64" href="./vc-tab.png?v=e1-a1">
 <link rel="icon" type="image/svg+xml" sizes="any" href="./vc-tab.svg?v=space1">
 <meta name="theme-color" content="#0e1020">
-<title>Volt-Curr-Space | VitaminWcf</title>
+<title>Volt Curr Space</title>
+<link rel="preload" href="./cover.js?v=aurora2" as="script">
 <meta name="description" content="我的电力电子学习手记。从电路基础器件到电能变换、通信协议与无线充电，配有在线串口助手和 PID Lab。用波形、计算例题与交互实验读懂电路。">
 <script>
 (() => {
@@ -280,7 +281,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 <link href="./wireless.css?v=1" rel="stylesheet">
 <link href="./protocols.css?v=vc10" rel="stylesheet">
 <link href="./components.css?v=types2" rel="stylesheet">
-<link href="./serial.css?v=baud1" rel="stylesheet">
+<link href="./serial.css?v=live1" rel="stylesheet">
 <style id="control-feedback">
 /* Keep hit targets still. Each module owns its persistent selected state. */
 :is(a,button,summary,select,input,textarea,[role=button],[role=tab]):focus-visible{outline:2px solid var(--sky);outline-offset:3px}
@@ -343,6 +344,25 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 </style>
 <style>
 #home{--vx:32%;--vy:40%;--cx:68%;--cy:59%;--hw:52%;--hh:70%}
+/* Keep the static component placeholders out of the first frame. */
+#home .vc-intro{display:none}
+#home.is-starting .coil{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  #home.is-starting .vc-intro,#home.is-revealing .vc-intro{
+    display:block;position:absolute;inset:0;margin:auto;width:clamp(86px,14vmin,154px);
+    height:auto;pointer-events:none;z-index:1;filter:drop-shadow(0 0 20px var(--blue-halo))
+  }
+  #home .vc-intro path{stroke-dasharray:1 1;animation:vc-draw .86s cubic-bezier(.45,0,.18,1) backwards}
+  #home .vc-intro path:last-child{animation-delay:.24s;animation-duration:.64s}
+  #home.is-revealing .vc-intro{animation:vc-out .52s ease-in forwards}
+  #home.is-revealing .coil{animation:vc-in .88s .14s cubic-bezier(.22,.7,.2,1) both}
+  #home.is-revealing .traces{animation:vc-rise .78s .16s backwards}
+  #home.is-revealing .parts{animation:vc-rise .86s .29s backwards}
+}
+@keyframes vc-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes vc-out{to{opacity:0;transform:scale(.68)}}
+@keyframes vc-in{from{opacity:0;transform:scale(.91)}to{opacity:1;transform:scale(1)}}
+@keyframes vc-rise{from{opacity:0}}
 #home .traces{opacity:.86}
 #home .parts,#home .traces{overflow:visible}
 #home .assembly::before{
@@ -366,8 +386,32 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 @media(max-aspect-ratio:4/5){#home .board{width:48%;top:14%}#home .board.right{top:86%}}
 @media(prefers-reduced-motion:reduce){#home .orbit-flow,#home .board .signal{animation:none}}
 #home::before{mask-image:radial-gradient(ellipse 58% 65% at center,#000 20%,transparent)}
+/* The entry traces sit behind the rain. Clear the centre only as the orbit appears. */
+@property --vc-inner{syntax:"<color>";inherits:false;initial-value:transparent}
+@property --vc-outer{syntax:"<color>";inherits:false;initial-value:#0003}
+#home .entry-pcb{display:none}
+@media(prefers-reduced-motion:no-preference){
+  #home.is-starting>.vc-rain{--vc-inner:#000;--vc-outer:#000}
+  #home.is-revealing>.vc-rain{transition:--vc-inner .78s ease-in-out,--vc-outer .88s ease-in-out}
+  #home.is-starting .entry-pcb,#home.is-revealing .entry-pcb{
+    display:block;position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none
+  }
+  #home.is-revealing .entry-pcb{animation:pcb-retreat .74s ease-in-out forwards}
+  #entry-bus path{
+    vector-effect:non-scaling-stroke;stroke-dasharray:1 1;
+    animation:pcb-connect .94s cubic-bezier(.25,.62,.28,1) backwards
+  }
+  #entry-bus path:nth-child(even){animation-delay:.1s;opacity:.52}
+  #entry-bus .pads{animation:pcb-contact .4s .52s backwards}
+  @media(max-aspect-ratio:4/5){
+    .entry-pcb .bus-pair{transform:translate(1200px,0) scale(2,.5) rotate(90deg)}
+  }
+}
+@keyframes pcb-connect{from{stroke-dashoffset:.62}to{stroke-dashoffset:0}}
+@keyframes pcb-contact{from{opacity:0}}
+@keyframes pcb-retreat{to{opacity:0}}
 #home>.vc-rain{
-  --rain-mask:radial-gradient(ellipse var(--art-w) var(--art-h) at var(--art-x) var(--art-y),transparent 54%,#0003 77%,#000),
+  --rain-mask:radial-gradient(ellipse var(--art-w) var(--art-h) at var(--art-x) var(--art-y),var(--vc-inner,transparent) 54%,var(--vc-outer,#0003) 77%,#000),
     linear-gradient(transparent,#000 6%,#000 93%,transparent)
 }
 #home .cover{width:100%;padding:0;grid-template-columns:100%;place-content:center;gap:0}
@@ -444,9 +488,20 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 </style>
 <style>
 /* Keep the terminal artwork stationary and outside the serial data stream. */
-#serial #screen{--terminal-height:clamp(245px,33vh,520px);height:var(--terminal-height);isolation:isolate}
+/* 两组工具共用一个网格单元，按较高的一组预留换行空间。 */
+#serial .viewTools{display:grid;max-width:100%;min-width:0}
+#serial .viewTools .tools{grid-area:1/1;justify-self:end;min-width:0}
+#serial .viewTools .tools[hidden]{display:flex!important;visibility:hidden}
+@media(max-width:760px){#serial .viewTools{width:100%}}
+#serial .console{--terminal-height:clamp(245px,33vh,520px)}
+#serial #screen,#serial #wave{height:var(--terminal-height);box-sizing:border-box}
+#serial #screen{isolation:isolate}
+#serial #wave:not([hidden]){display:flex;flex-direction:column;overflow:auto}
+#serial #wave .chart{flex:1 0 112px}
+#serial #wave #traces{position:absolute;inset:0;height:100%}
+#serial #wave .waveInfo,#serial #channels,#serial #historyBar{flex:none}
 @media(min-width:1001px) and (max-height:880px){
-  #serial #screen{--terminal-height:clamp(160px,calc(100dvh - 510px),320px)}
+  #serial .console{--terminal-height:clamp(160px,calc(100vh - 510px),320px)}
 }
 #serial .vc-pixel-layer{position:sticky;top:0;height:0;pointer-events:none;user-select:none;z-index:-1}
 #serial .vc-pixel-field{height:var(--terminal-height);display:grid;place-items:center;position:relative;opacity:.78;transition:opacity .22s}
@@ -466,14 +521,36 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 </head>
 <body>
 <a class="skip" href="#main">跳至正文</a><header><nav class="wrap">
-<a href="#home" class="brand" aria-label="Volt-Curr-Space 维C首页"><span class="mark" aria-hidden="true"></span>Volt-Curr-Space</a>
+<a href="#home" class="brand" aria-label="Volt Curr Space 维C首页"><span class="mark" aria-hidden="true"></span>Volt Curr Space</a>
 <div class="links"><a href="#home">维C首页</a><a href="#notes">学习笔记</a><a href="#serial">串口助手</a><a href="#pid">PID Lab</a></div>
 <div class="utilities"><button class="find" aria-label="搜索笔记" aria-keyshortcuts="/" title="搜索笔记 (/)"><svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><kbd aria-hidden="true">/</kbd></button><button class="round" id="help" aria-label="连接帮助" title="连接帮助"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2M12 17h.01"/></svg></button><button class="round theme" aria-label="切换夜间模式" aria-pressed="true" title="切换夜间模式"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button></div>
 </nav></header>
 <div id="reader-sky" aria-hidden="true"><div class="vc-rain"></div></div>
 <main id="main"><div id="landing">
 <section class="hero" id="home" aria-label="元器件公转演示">
-<div class="vc-rain" aria-hidden="true"></div>
+<script>
+(() => {
+  const home=document.currentScript.parentElement;
+  const motion=matchMedia("(prefers-reduced-motion: reduce)");
+  if(location.hash && location.hash!=="#home")return;
+  home.classList.add("is-starting");
+  const start=performance.now();
+  function finish(){
+    home.classList.remove("is-starting","is-revealing");
+    removeEventListener("hashchange",finish);
+    motion.removeEventListener("change",finish);
+  }
+  addEventListener("hashchange",finish);
+  motion.addEventListener("change",finish);
+  home.addEventListener("orbit-ready",()=>{
+    if(motion.matches || !home.querySelector(".orbit-flow"))return finish();
+    setTimeout(()=>{
+      if(!home.classList.replace("is-starting","is-revealing"))return;
+      setTimeout(finish,1200);
+    },Math.max(0,1080-(performance.now()-start)));
+  },{once:true});
+})();
+</script>
 <svg class="board" viewBox="0 0 420 560" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
   <g id="pcb-lines">
     <g opacity=".54" stroke-width="1.2">
@@ -491,7 +568,39 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
   </g>
 </svg>
 <svg class="board right" viewBox="0 0 420 560" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><use href="#pcb-lines"/></svg>
+<svg class="entry-pcb" viewBox="0 0 1200 600" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <g class="bus-pair" color="var(--r-shade)" opacity=".38">
+    <g id="entry-bus" stroke="currentColor" stroke-width="1.25">
+      <path pathLength="1" d="M0 58H184L248 122H374L456 204H532"/>
+      <path pathLength="1" d="M0 70H178L242 134H364L448 218H492"/>
+      <path pathLength="1" d="M0 202H132L194 140H220"/>
+      <path pathLength="1" d="M0 220H142L196 166H300L360 226H408"/>
+      <path pathLength="1" d="M0 288H224L268 244H386L428 286H508"/>
+      <path pathLength="1" d="M0 302H230L274 258H380L422 300H468"/>
+      <path pathLength="1" d="M0 412H126L196 342H324L352 314H388"/>
+      <path pathLength="1" d="M0 426H132L202 356H338L362 332H446"/>
+      <path pathLength="1" d="M0 530H164L244 450H378L464 364H526"/>
+      <path pathLength="1" d="M0 546H170L252 464H384L456 392H488"/>
+      <g class="pads" stroke-width="1.6">
+        <circle cx="536" cy="204" r="4"/><circle cx="495" cy="218" r="3"/>
+        <circle cx="223" cy="140" r="3"/><circle cx="411" cy="226" r="3"/>
+        <circle cx="512" cy="286" r="4"/><circle cx="471" cy="300" r="3"/>
+        <circle cx="391" cy="314" r="3"/><circle cx="450" cy="332" r="4"/>
+        <circle cx="530" cy="364" r="4"/><circle cx="491" cy="392" r="3"/>
+      </g>
+    </g>
+    <use href="#entry-bus" color="var(--c-shade)" transform="rotate(180 600 300)"/>
+  </g>
+</svg>
+<div class="vc-rain" aria-hidden="true"></div>
 <div class="wrap cover">
+  <svg class="vc-intro" aria-hidden="true" viewBox="0 0 224 132" fill="none" stroke="url(#vc-ink)" stroke-width="30" stroke-linecap="round">
+    <defs><linearGradient id="vc-ink" gradientUnits="userSpaceOnUse" x1="8" y1="110" x2="214" y2="16">
+      <stop stop-color="var(--r-shade)"/><stop offset="1" stop-color="var(--c-shade)"/>
+    </linearGradient></defs>
+    <path pathLength="1" d="M17 21 59 94 Q77 126 95 94 L118 49 C137 12 179 8 207 29"/>
+    <path pathLength="1" opacity=".87" d="M118 49 C97 100 162 132 207 101"/>
+  </svg>
   <figure class="coil">
     <div class="assembly">
       <svg class="traces" aria-hidden="true" viewBox="0 0 760 580" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -676,34 +785,35 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
         <button id="waveView" aria-controls="wave" aria-pressed="false">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>实时波形</button>
       </div>
-      <div id="logTools" class="tools">
-        <select id="display" name="display" aria-label="接收格式">
-          <option value="utf-8">UTF-8</option><option value="gbk">GBK</option><option value="hex">HEX</option>
-        </select>
-        <label><input id="stamp" type="checkbox" checked>时间戳</label>
-        <label><input id="follow" type="checkbox" checked>自动滚动</label>
-        <button id="pause" aria-pressed="false">暂停显示</button>
-      </div>
-      <div id="waveTools" class="tools" hidden>
-        <select id="protocol" aria-label="波形协议" title="选择与设备一致的输出协议">
-          <option value="text">FireWater 文本</option>
-          <option value="binary">JustFloat 二进制</option>
-        </select>
-        <select id="span" aria-label="显示点数" title="横轴显示点数">
-          <option value="100">100 点</option><option value="300" selected>300 点</option>
-          <option value="1000">1000 点</option><option value="4096">4096 点</option>
-        </select>
-        <button id="hold" aria-pressed="false" disabled>暂停波形</button>
+      <div class="viewTools">
+        <div id="logTools" class="tools">
+          <select id="display" name="display" aria-label="接收格式">
+            <option value="utf-8">UTF-8</option><option value="gbk">GBK</option><option value="hex">HEX</option>
+          </select>
+          <label><input id="stamp" type="checkbox" checked>时间戳</label>
+          <label><input id="follow" type="checkbox" checked>自动滚动</label>
+          <button id="pause" aria-pressed="false">暂停显示</button>
+        </div>
+        <div id="waveTools" class="tools" hidden>
+          <select id="protocol" aria-label="波形协议" title="选择与设备一致的输出协议">
+            <option value="text">FireWater 文本</option>
+            <option value="binary">JustFloat 二进制</option>
+          </select>
+          <select id="span" aria-label="显示点数" title="横轴显示点数">
+            <option value="100">100 点</option><option value="300" selected>300 点</option>
+            <option value="1000">1000 点</option><option value="4096">4096 点</option>
+          </select>
+          <button id="hold" aria-pressed="false" disabled>暂停波形</button>
+        </div>
       </div>
     </div>
     <div id="wave" hidden>
       <div class="waveInfo">
         <span id="traceInfo"></span>
-        <button id="demo" aria-pressed="false">演示波形</button>
       </div>
       <div class="chart">
         <canvas id="traces" tabindex="0" role="img" aria-label="横轴为采样点序号，纵轴为接收数值。按左右方向键查看各点读数。"></canvas>
-        <div id="waveHint"></div>
+        <div id="waveHint" hidden>请勾选当前有数据的通道</div>
       </div>
       <label class="history" id="historyBar" hidden>回看<input type="range" id="offset" min="0" max="0" value="0" aria-label="波形回看起点"></label>
       <div id="channels" aria-label="通道读数与显示开关"></div>
@@ -754,7 +864,6 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
     </div>
   </form>
   </div>
-  <div class="serial-foot"><span>刷新后记录会清空</span></div>
 <dialog id="guide" aria-labelledby="guide-title">
   <div class="help-title"><h2 id="guide-title">连接帮助</h2><button id="close" class="round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
   <ol>
@@ -765,7 +874,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
     <li>实时波形只绘制串口收到的数值，支持 1 至 8 路。FireWater 每行发一组数据，例如 <code>samples:3.30,1.25</code>，也可省略前缀。每组以换行符 LF（Line Feed）或 CRLF（Carriage Return and Line Feed） 结束。请保持各列顺序固定。</li>
     <li>JustFloat 每帧依次发送各通道的 32 位小端浮点数，再发四个字节 <code>00 00 80 7F</code>。收发记录可以切到 HEX 检查。两种协议都只解析数值帧。</li>
     <li>横轴为采样点序号，纵轴自动缩放。点击通道开关可隐藏曲线，移动指针或按左右键可读数。暂停波形会冻结最近 4096 点供回看，后台仍在接收。CSV（Comma-Separated Values，逗号分隔值）文件保存当前缓存或暂停时的快照，含全部通道。</li>
-    <li>日志和波形分别清空。新连接会重置波形。未连接时可点「演示波形」试用，演示数据独立生成，不会发到设备。</li>
+    <li>日志和波形分别清空。新连接会重置波形。</li>
   </ol>
   <p>bps（bits per second）表示每秒比特数。RTS（Request to Send）与 CTS（Clear to Send）用于硬件流控。UTF-8（Unicode Transformation Format, 8-bit）是字符编码。单独选择 CR（Carriage Return）时，发送内容末尾只追加回车。</p>
 </dialog>
@@ -784,8 +893,8 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <div class="desk"><section class="monitor"><div class="line"><h2 id="displayTitle">FSBB 主电路</h2><span id="status"></span></div><div id="circuit"></div><div class="line"><span id="point"></span><span id="command"></span></div><p id="explanation"></p><div id="chart"></div><div class="transport"><button id="play">播放</button><label class="scrub"><input type="range" id="scrub" min="0" max="1000" value="180" aria-label="模拟时间"><output for="scrub" id="time"></output></label><button id="step">下一阶段</button></div></section><div class="stats"></div></div></div>
 </section>
 </template>
-<script src="./serial.js?v=clean12"></script>
-<script src="./wave.js?v=warm3"></script>
+<script src="./serial.js?v=clean13"></script>
+<script src="./wave.js?v=live1"></script>
 <script src="./power.js?v=audit1227"></script>
 <script src="./dc-chapter.js?v=1"></script>
 <script src="./circuits.js?v=dc9"></script>
@@ -1783,7 +1892,7 @@ const landing=$("#landing");
 const root=document.documentElement;
 const panels=[$("#home"),$("#notes"),$("#serial"),$("#pid")];
 const navLinks=document.querySelectorAll(".links a");
-const titles={home:homeTitle,notes:"学习笔记 · Volt-Curr-Space",serial:"串口助手 · Volt-Curr-Space",pid:"PID Lab · Volt-Curr-Space"};
+const titles={home:homeTitle,notes:"学习笔记 · Volt Curr Space",serial:"串口助手 · Volt Curr Space",pid:"PID Lab · Volt Curr Space"};
 const headerBar=$("header");
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
 let scrollTimer=0,alignFrame=0,holding=false;
@@ -2034,7 +2143,7 @@ function route(){
   root.classList.toggle("on-landing",article.hidden);
   if(note || topic){
     selectSection("notes");
-    document.title=(note?.title||topic.group)+" · Volt-Curr-Space";
+    document.title=(note?.title||topic.group)+" · Volt Curr Space";
     if(note)readNote(note);
     else readTopic(topic);
     scrollTo(0,0);
@@ -2078,7 +2187,10 @@ addEventListener("blur",()=>{holding=false;cancelAlignment()});
 
 route();
 </script>
-<script src="./cover.js?v=audit1227"></script>
+<script src="./cover.js?v=aurora2"></script>
+<script>
+  document.getElementById("home").dispatchEvent(new Event("orbit-ready"));
+</script>
 
 </body>
 </html>
