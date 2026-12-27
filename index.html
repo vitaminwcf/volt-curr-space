@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="./vc-tab.svg?v=space1">
 <meta name="theme-color" content="#0e1020">
 <title>Volt Curr Space</title>
-<link rel="preload" href="./cover.js?v=aurora1" as="script">
+<link rel="preload" href="./cover.js?v=aurora2" as="script">
 <meta name="description" content="我的电力电子学习手记。从电路基础器件到电能变换、通信协议与无线充电，配有在线串口助手和 PID Lab。用波形、计算例题与交互实验读懂电路。">
 <script>
 (() => {
@@ -902,7 +902,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 </template>
 <script src="./serial.js?v=clean13"></script>
 <script src="./wave.js?v=live1"></script>
-<script src="./power.js?v=1"></script>
+<script src="./power.js?v=audit1227"></script>
 <script src="./dc-chapter.js?v=1"></script>
 <script src="./circuits.js?v=dc9"></script>
 <script src="./models.js?v=fsbb2"></script>
@@ -910,10 +910,10 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <script src="./workbench.js?v=warm3"></script>
 <script src="./lcc-design.js?v=clean12"></script>
 <script src="./wireless.js?v=clean12"></script>
-<script src="./protocols.js?v=warm3"></script>
+<script src="./protocols.js?v=audit1227"></script>
 <script src="./components.js?v=devices4"></script>
 <script src="./switching.js?v=space1"></script>
-<script src="./modern.js?v=space1"></script>
+<script src="./modern.js?v=audit1227"></script>
 <script src="./power-devices.js?v=clean12"></script>
 <script>
 const $ = selector => document.querySelector(selector);
@@ -1536,10 +1536,10 @@ addNote("inverter","svpwm","SVPWM 空间矢量脉宽调制","三相逆变桥只�
 <div class="drawing-head"><strong>空间矢量合成</strong><div class="phase-select"><button type="button" class="sv-play" aria-pressed="false">播放旋转</button><button type="button" class="sv-reset">恢复默认</button></div></div>
 <div class="sv-grid"><svg class="sv-plane" viewBox="0 0 360 305" role="img" aria-label="六个基本矢量、线性区内切圆及参考矢量"></svg>
 <div class="sv-controls">
-<label>电角度 θ <output></output><input type="range" min="0" max="359" value="30"></label>
-<label>参考相电压峰值 <output></output><input type="range" min="0" max="173.2" step="0.1" value="150"></label>
-<label>直流母线电压 <output></output><input type="range" min="24" max="800" step="1" value="300"></label>
-<label>开关频率 <output></output><input type="range" min="1" max="40" step="1" value="10"></label>
+<label>电角度 θ <output></output><input aria-label="电角度 θ" type="range" min="0" max="359" value="30"></label>
+<label>参考相电压峰值 <output></output><input aria-label="参考相电压峰值" type="range" min="0" max="173.2" step="0.1" value="150"></label>
+<label>直流母线电压 <output></output><input aria-label="直流母线电压" type="range" min="24" max="800" step="1" value="300"></label>
+<label>开关频率 <output></output><input aria-label="开关频率" type="range" min="1" max="40" step="1" value="10"></label>
 <small class="sv-hint"></small></div></div>
 <small>橙色箭头为参考矢量，粗实线和虚线为加权分量，虚线圆为线性调制上限。</small>
 <div class="sv-info"></div><div class="sv-time"></div>
@@ -1859,7 +1859,7 @@ function readNote(note){
     (note.id==="note-topologies"?wirelessLab.render():"")+
     (note.id==="note-opamp"?protocolLab.panel(protocolLab.opamp):"")+
     (note.id==="note-inductor"?'<img class="photo" src="coil.jpg" alt="铜线绕制的环形电感">':"")+
-    note.body.replaceAll("h3>","h2>")+'<a class="next" href="#'+(next||back).id+'">'+
+    note.body.replace(/h3>/g,"h2>")+'<a class="next" href="#'+(next||back).id+'">'+
     (next?"下一篇 · "+next.title+(device?"":" →"):dc?"返回 FSBB 电路 →":"返回"+topic.group+"目录")+'</a>';
   if(note.switching)return switchingNotes.mount(article,note,chapters);
   if(note.id==="note-topologies")wirelessLab.bind(article);
@@ -1892,28 +1892,31 @@ function readNote(note){
   }
 }
 const search=$("#search");
-function normalizeTerm(value){
+function normalizeTerm(value,formula=false){
   return value.toLowerCase().normalize("NFKC").replace(/ć/g,"c").replace(/一线总线|单总线/g,"1wire").replace(/以太网/g,"ethernet").replace(/蓝牙/g,"ble")
     .replace(/无线电能传输|wpt/g,"无线充电").replace(/超电(?!容)/g,"超级电容")
     .replace(/米勒电容/g,"米勒平台").replace(/mos\s*管/g,"mosfet").replace(/电力\s*mosfet/g,"电力mosfet")
     .replace(/(?:零欧姆?|(?<![\d.])0\s*(?:ω|欧姆?|ohms?|r\b))\s*(?:电阻)?/g,"0ω")
     .replace(/pn\s*结/g,"pn结").replace(/元器件基础|基础元器件/g,"电路基础器件")
-    .replace(/[‐‑–—-]/g,"").replace(/μ|µ/g,"u");
+    .replace(/[‐‑–—−-]/g,formula?"-":"").replace(/μ|µ/g,"u");
 }
 function searchNotes(){
-  const words=normalizeTerm(search.value).trim().split(/\s+/);
+  const formula=/[=\/]/.test(search.value);
+  const words=normalizeTerm(search.value,formula).trim().split(/\s+/);
   const list=$("#results");
-  list.replaceChildren();
+  list.textContent="";
   const matches=[];
   const candidates=search.value.trim()?[...chapters,serialTool,pidTool]:chapters;
   for(const note of candidates){
     const text=normalizeTerm(note.group+note.title+note.intro+note.body.replace(/<[^>]+>/g,"")+
       (note.id==="note-topologies"?" 交互演示 拓扑比较 补偿电路 串串 串并 并串 并并 双边LCC 选型 调谐":"")+
-      (note.id==="note-fsbb"?" 交互演示 调参 开关信号 四开关升降压 拓扑 电感电流":""));
-    if(words.every(word=>text.includes(word)))matches.push(note);
+      (note.id==="note-fsbb"?" 交互演示 调参 开关信号 四开关升降压 拓扑 电感电流":""),formula);
+    // Formulae in the notes use typographic minus signs and spaced operators.
+    const compact=formula && text.replace(/\s+/g,"");
+    if(words.every(word=>text.includes(word)||(formula&&compact.includes(word))))matches.push(note);
   }
   // Prefer dedicated lessons over incidental mentions in a formula or example.
-  const inTitle=note=>Number(words.every(w=>normalizeTerm(note.title).includes(w)));
+  const inTitle=note=>Number(words.every(w=>normalizeTerm(note.title,formula).includes(w)));
   if(search.value.trim())matches.sort((a,b)=>inTitle(b)-inTitle(a));
   for(const note of matches)list.append(listLink(note,true));
   if(!list.children.length) list.textContent="没有匹配的笔记，试试“整流”或“谐振”。";
@@ -2193,7 +2196,7 @@ function route(){
     (article.querySelector(".gallery .dc-nav [aria-current],.bus-tabs [aria-current]")||article.querySelector(".back")).focus({preventScroll:true});
     return;
   }
-  article.replaceChildren();
+  article.textContent="";
   // Old note bookmarks should still land on the directory.
   if(!disposePID||buck){disposePID?.();disposePID=mountPID(pidHost,buck)}
   const target=id==="pid"?"pid":id==="serial"||id==="wave"?"serial":
@@ -2230,7 +2233,7 @@ addEventListener("blur",()=>{holding=false;cancelAlignment()});
 
 route();
 </script>
-<script src="./cover.js?v=aurora1"></script>
+<script src="./cover.js?v=aurora2"></script>
 <script>
   document.getElementById("home").dispatchEvent(new Event("orbit-ready"));
 </script>

@@ -19,7 +19,7 @@ function trace(art,title,steps,extra=""){
 function scope(labels,rows,caption,focus=-1,notes=[],widths=labels.map(()=>1)){
   const height=rows.length*64+48, total=widths.reduce((a,b)=>a+b,0);
   const edges=[80];
-  for(const width of widths)edges.push(edges.at(-1)+505*width/total);
+  for(const width of widths)edges.push(edges[edges.length-1]+505*width/total);
   const steps=labels.map((label,i)=>[edges[i],edges[i+1],notes[i]??String(label)]);
   let g="";
   edges.forEach((x,i)=>{
