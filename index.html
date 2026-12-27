@@ -280,7 +280,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 <link href="./wireless.css?v=1" rel="stylesheet">
 <link href="./protocols.css?v=vc10" rel="stylesheet">
 <link href="./components.css?v=types2" rel="stylesheet">
-<link href="./serial.css?v=baud1" rel="stylesheet">
+<link href="./serial.css?v=live1" rel="stylesheet">
 <style id="control-feedback">
 /* Keep hit targets still. Each module owns its persistent selected state. */
 :is(a,button,summary,select,input,textarea,[role=button],[role=tab]):focus-visible{outline:2px solid var(--sky);outline-offset:3px}
@@ -699,11 +699,10 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
     <div id="wave" hidden>
       <div class="waveInfo">
         <span id="traceInfo"></span>
-        <button id="demo" aria-pressed="false">演示波形</button>
       </div>
       <div class="chart">
         <canvas id="traces" tabindex="0" role="img" aria-label="横轴为采样点序号，纵轴为接收数值。按左右方向键查看各点读数。"></canvas>
-        <div id="waveHint"></div>
+        <div id="waveHint" hidden>请勾选当前有数据的通道</div>
       </div>
       <label class="history" id="historyBar" hidden>回看<input type="range" id="offset" min="0" max="0" value="0" aria-label="波形回看起点"></label>
       <div id="channels" aria-label="通道读数与显示开关"></div>
@@ -765,7 +764,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
     <li>实时波形只绘制串口收到的数值，支持 1 至 8 路。FireWater 每行发一组数据，例如 <code>samples:3.30,1.25</code>，也可省略前缀。每组以换行符 LF（Line Feed）或 CRLF（Carriage Return and Line Feed） 结束。请保持各列顺序固定。</li>
     <li>JustFloat 每帧依次发送各通道的 32 位小端浮点数，再发四个字节 <code>00 00 80 7F</code>。收发记录可以切到 HEX 检查。两种协议都只解析数值帧。</li>
     <li>横轴为采样点序号，纵轴自动缩放。点击通道开关可隐藏曲线，移动指针或按左右键可读数。暂停波形会冻结最近 4096 点供回看，后台仍在接收。CSV（Comma-Separated Values，逗号分隔值）文件保存当前缓存或暂停时的快照，含全部通道。</li>
-    <li>日志和波形分别清空。新连接会重置波形。未连接时可点「演示波形」试用，演示数据独立生成，不会发到设备。</li>
+    <li>日志和波形分别清空。新连接会重置波形。</li>
   </ol>
   <p>bps（bits per second）表示每秒比特数。RTS（Request to Send）与 CTS（Clear to Send）用于硬件流控。UTF-8（Unicode Transformation Format, 8-bit）是字符编码。单独选择 CR（Carriage Return）时，发送内容末尾只追加回车。</p>
 </dialog>
@@ -785,7 +784,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 </section>
 </template>
 <script src="./serial.js?v=clean12"></script>
-<script src="./wave.js?v=warm3"></script>
+<script src="./wave.js?v=live1"></script>
 <script src="./power.js?v=1"></script>
 <script src="./dc-chapter.js?v=1"></script>
 <script src="./circuits.js?v=dc9"></script>
