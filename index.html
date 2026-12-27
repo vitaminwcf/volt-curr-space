@@ -442,6 +442,27 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 #reader .sw-eq{font:500 clamp(16px,2vw,19px)/1.85 system-ui;padding:16px 20px}
 @media(max-width:440px){.sw-top strong{font-size:15px}.sw-lab button{padding:8px;font-size:13px}.sw-legend{font-size:12px;gap:5px 10px}.sw-values div{padding:9px}}
 </style>
+<style>
+/* Keep the terminal artwork stationary and outside the serial data stream. */
+#serial #screen{--terminal-height:clamp(245px,33vh,520px);height:var(--terminal-height);isolation:isolate}
+@media(min-width:1001px) and (max-height:880px){
+  #serial #screen{--terminal-height:clamp(160px,calc(100dvh - 510px),320px)}
+}
+#serial .vc-pixel-layer{position:sticky;top:0;height:0;pointer-events:none;user-select:none;z-index:-1}
+#serial .vc-pixel-field{height:var(--terminal-height);display:grid;place-items:center;position:relative;opacity:.78;transition:opacity .22s}
+#serial .vc-pixel-field::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(circle,var(--axis) 1px,transparent 1.2px) center/12px 12px;
+  mask-image:radial-gradient(ellipse at center,transparent 18%,#000 48%,transparent 89%);opacity:.29}
+#serial .vc-pixel-field svg{width:min(68%,calc(var(--terminal-height)*1.13),340px);transform:translateY(-17px)}
+#serial #empty{padding:0;display:flex;align-items:center;justify-content:center}
+#serial #empty[hidden]{display:none}
+#serial #tip{transform:translateY(min(calc(var(--terminal-height)*.21),63px));font:13px/1.5 var(--mono)}
+#serial #tip::before{content:"> ";color:var(--rx);font-weight:bold}
+#serial #tip::after{content:"";display:inline-block;width:7px;height:3px;background:var(--rx);margin-left:5px}
+#serial .vc-pixel-layer:has(+ #empty[hidden]) .vc-pixel-field{opacity:.055}
+#serial .vc-pixel-layer:has(+ #empty[hidden]) svg{transform:none}
+@supports not selector(:has(*)){#serial .vc-pixel-layer{opacity:.16}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">跳至正文</a><header><nav class="wrap">
@@ -688,7 +709,28 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
       <div id="channels" aria-label="通道读数与显示开关"></div>
     </div>
     <div id="screen" tabindex="0" role="region" aria-label="接收与发送数据">
-      <div id="empty"><strong aria-hidden="true">&gt;_</strong><span id="tip">暂无数据</span></div>
+      <div class="vc-pixel-layer" aria-hidden="true">
+        <div class="vc-pixel-field">
+          <svg viewBox="0 0 320 120" fill="url(#vc-terminal-ink)" focusable="false">
+            <defs>
+              <linearGradient id="vc-terminal-ink" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="257" y2="85">
+                <stop stop-color="var(--tx)"/><stop offset="1" stop-color="var(--rx)"/>
+              </linearGradient>
+              <pattern id="vc-terminal-grid" patternUnits="userSpaceOnUse" width="10" height="10">
+                <rect width="8.6" height="8.6" rx=".85" fill="white"/>
+              </pattern>
+              <mask id="vc-terminal-cut"><rect width="320" height="120" fill="url(#vc-terminal-grid)"/></mask>
+            </defs>
+            <g mask="url(#vc-terminal-cut)">
+              <path d="M60 10h20v40h10v20h10v20h10V70h10V50h10V10h20v50h-10v20h-10v20h-10v10H90v-10H80V80H70V60H60Z"/>
+              <path d="M190 10h50v10h10v10h10v20h-20V40h-10V30h-30v10h-10v40h10v10h30V80h10V70h20v20h-10v10h-10v10h-50v-10h-10V90h-10V30h10V20h10Z"/>
+              <path opacity=".32" d="M20 30h10v10H20ZM40 70h10v10H40ZM60 100h10v10H60ZM280 20h10v10h-10ZM270 60h10v10h-10ZM300 70h10v10h-10Z"/>
+              <path opacity=".16" d="M0 60h10v10H0ZM30 90h10v10H30ZM40 10h10v10H40ZM300 40h10v10h-10ZM280 100h10v10h-10Z"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div id="empty"><span id="tip">暂无数据</span></div>
       <div id="log"></div>
     </div>
     <div class="bar bottom">
