@@ -90,7 +90,21 @@
 }
 /* A short section fills the space under the navigation. On smaller screens
    a longer section grows with its contents and remains freely scrollable. */
-.on-landing body>footer{display:none}
+.on-landing body>footer,.on-landing #reader-sky{display:none}
+/* One viewport-sized sky for all reader routes, independent of article length. */
+html:not(.on-landing) body{isolation:isolate;min-height:100vh}
+#reader-sky{
+  position:fixed;inset:var(--bar) 0 0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:radial-gradient(ellipse 54% 78% at 0 15%,color-mix(in srgb,var(--soft) 46%,transparent),transparent),
+    radial-gradient(ellipse 52% 75% at 100% 86%,color-mix(in srgb,var(--sky-soft) 50%,transparent),transparent)
+}
+#reader-sky>.vc-rain{
+  opacity:.74;
+  --rain-mask:linear-gradient(transparent,#000 7%,#000 95%,transparent),
+    linear-gradient(90deg,#000,#0005 25%,#0004 50%,#0005 75%,#000)
+}
+@media(max-width:760px){#reader-sky>.vc-rain{opacity:.58}}
+@media(prefers-reduced-motion:reduce){#reader-sky>.vc-rain{opacity:.26}}
 /* Keep the colour field continuous even when the notes list changes height. */
 #landing{
   background:radial-gradient(ellipse 74% 68vh at 93% calc(100vh - var(--bar)),color-mix(in srgb,var(--sky-soft) 56%,transparent),transparent),
@@ -381,6 +395,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <div class="links"><a href="#home">维C首页</a><a href="#notes">学习笔记</a><a href="#serial">串口助手</a></div>
 <div class="utilities"><button class="find" aria-label="搜索笔记" aria-keyshortcuts="/" title="搜索笔记 (/)"><svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><kbd aria-hidden="true">/</kbd></button><button class="round" id="help" aria-label="连接帮助" title="连接帮助"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2M12 17h.01"/></svg></button><button class="round theme" aria-label="切换夜间模式" aria-pressed="true" title="切换夜间模式"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button></div>
 </nav></header>
+<div id="reader-sky" aria-hidden="true"><div class="vc-rain"></div></div>
 <main id="main"><div id="landing">
 <section class="hero" id="home" aria-labelledby="cover-title">
 <div class="vc-rain" aria-hidden="true"></div>
@@ -2081,7 +2096,7 @@ addEventListener("blur",()=>{holding=false;cancelAlignment()});
 route();
 $(".cover-search").onclick=()=>$(".find").click();
 </script>
-<script src="./cover.js?v=gravity1"></script>
+<script src="./cover.js?v=reader-gravity2"></script>
 
 </body>
 </html>
