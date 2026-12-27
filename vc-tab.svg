@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -47 222 222" role="img" aria-labelledby="name">
-  <title id="name">Volt Curr Notes · VC</title>
+  <title id="name">Volt-Curr-Space · VC</title>
   <style>
     .v{stop-color:#6749d9}.c{stop-color:#087daa}
     @media (prefers-color-scheme:dark){.v{stop-color:#bca8ff}.c{stop-color:#77d9ff}}

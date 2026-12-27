@@ -203,7 +203,7 @@ function directory(host,topic){
 function mount(host,note,chapters){
  const l=note.switching;
  if(l.lab)experiment(host.querySelector('.sw-anchor'),l.lab);
- const refs=l.links.map(slug=>slug==='pid'?{id:'pid',title:'PID 调参'}:chapters.find(n=>n.id==='note-'+slug)).filter(Boolean);
+ const refs=l.links.map(slug=>slug==='pid'?{id:'pid',title:'PID Lab'}:chapters.find(n=>n.id==='note-'+slug)).filter(Boolean);
  if(refs.length)host.querySelector('.sw-links').insertAdjacentHTML('beforebegin','<div class="sw-links">'+refs.map(n=>'<a href="#'+n.id+'">延伸 · '+n.title+' →</a>').join("")+'</div>');
 }
 return {register,directory,mount};
