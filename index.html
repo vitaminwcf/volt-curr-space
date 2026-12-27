@@ -7,6 +7,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="./vc-tab.svg?v=space1">
 <meta name="theme-color" content="#0e1020">
 <title>Volt Curr Space</title>
+<link rel="preload" href="./cover.js?v=aurora1" as="script">
 <meta name="description" content="我的电力电子学习手记。从电路基础器件到电能变换、通信协议与无线充电，配有在线串口助手和 PID Lab。用波形、计算例题与交互实验读懂电路。">
 <script>
 (() => {
@@ -343,6 +344,25 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 </style>
 <style>
 #home{--vx:32%;--vy:40%;--cx:68%;--cy:59%;--hw:52%;--hh:70%}
+/* Keep the static component placeholders out of the first frame. */
+#home .vc-intro{display:none}
+#home.is-starting .coil{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  #home.is-starting .vc-intro,#home.is-revealing .vc-intro{
+    display:block;position:absolute;inset:0;margin:auto;width:clamp(86px,14vmin,154px);
+    height:auto;pointer-events:none;z-index:1;filter:drop-shadow(0 0 20px var(--blue-halo))
+  }
+  #home .vc-intro path{stroke-dasharray:1 1;animation:vc-draw .86s cubic-bezier(.45,0,.18,1) backwards}
+  #home .vc-intro path:last-child{animation-delay:.24s;animation-duration:.64s}
+  #home.is-revealing .vc-intro{animation:vc-out .52s ease-in forwards}
+  #home.is-revealing .coil{animation:vc-in .95s cubic-bezier(.22,.7,.2,1) both}
+  #home.is-revealing .traces{animation:vc-rise .78s .16s backwards}
+  #home.is-revealing .parts{animation:vc-rise .86s .29s backwards}
+}
+@keyframes vc-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes vc-out{to{opacity:0;transform:scale(.68)}}
+@keyframes vc-in{from{opacity:0;transform:scale(.91)}to{opacity:1;transform:scale(1)}}
+@keyframes vc-rise{from{opacity:0}}
 #home .traces{opacity:.86}
 #home .parts,#home .traces{overflow:visible}
 #home .assembly::before{
@@ -484,6 +504,29 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <div id="reader-sky" aria-hidden="true"><div class="vc-rain"></div></div>
 <main id="main"><div id="landing">
 <section class="hero" id="home" aria-label="元器件公转演示">
+<script>
+(() => {
+  const home=document.currentScript.parentElement;
+  const motion=matchMedia("(prefers-reduced-motion: reduce)");
+  if(location.hash && location.hash!=="#home")return;
+  home.classList.add("is-starting");
+  const start=performance.now();
+  function finish(){
+    home.classList.remove("is-starting","is-revealing");
+    removeEventListener("hashchange",finish);
+    motion.removeEventListener("change",finish);
+  }
+  addEventListener("hashchange",finish);
+  motion.addEventListener("change",finish);
+  home.addEventListener("orbit-ready",()=>{
+    if(motion.matches || !home.querySelector(".orbit-flow"))return finish();
+    setTimeout(()=>{
+      if(!home.classList.replace("is-starting","is-revealing"))return;
+      setTimeout(finish,1200);
+    },Math.max(0,920-(performance.now()-start)));
+  },{once:true});
+})();
+</script>
 <div class="vc-rain" aria-hidden="true"></div>
 <svg class="board" viewBox="0 0 420 560" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
   <g id="pcb-lines">
@@ -503,6 +546,13 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 </svg>
 <svg class="board right" viewBox="0 0 420 560" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><use href="#pcb-lines"/></svg>
 <div class="wrap cover">
+  <svg class="vc-intro" aria-hidden="true" viewBox="0 0 224 132" fill="none" stroke="url(#vc-ink)" stroke-width="30" stroke-linecap="round">
+    <defs><linearGradient id="vc-ink" gradientUnits="userSpaceOnUse" x1="8" y1="110" x2="214" y2="16">
+      <stop stop-color="var(--r-shade)"/><stop offset="1" stop-color="var(--c-shade)"/>
+    </linearGradient></defs>
+    <path pathLength="1" d="M17 21 59 94 Q77 126 95 94 L118 49 C137 12 179 8 207 29"/>
+    <path pathLength="1" opacity=".87" d="M118 49 C97 100 162 132 207 101"/>
+  </svg>
   <figure class="coil">
     <div class="assembly">
       <svg class="traces" aria-hidden="true" viewBox="0 0 760 580" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -2087,6 +2137,9 @@ addEventListener("blur",()=>{holding=false;cancelAlignment()});
 route();
 </script>
 <script src="./cover.js?v=aurora1"></script>
+<script>
+  document.getElementById("home").dispatchEvent(new Event("orbit-ready"));
+</script>
 
 </body>
 </html>
