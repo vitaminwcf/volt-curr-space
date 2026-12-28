@@ -356,20 +356,25 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 #home.is-starting .coil{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){
   #home.is-starting .vc-intro,#home.is-revealing .vc-intro{
-    display:block;position:absolute;inset:0;margin:auto;width:clamp(86px,14vmin,154px);
+    display:block;position:absolute;inset:0;margin:auto;width:clamp(100px,18vmin,180px);
     height:auto;pointer-events:none;z-index:1;filter:drop-shadow(0 0 20px var(--blue-halo))
   }
-  #home .vc-intro path{stroke-dasharray:1 1;animation:vc-draw .86s cubic-bezier(.45,0,.18,1) backwards}
-  #home .vc-intro path:last-child{animation-delay:.24s;animation-duration:.64s}
-  #home.is-revealing .vc-intro{animation:vc-out .52s ease-in forwards}
-  #home.is-revealing .coil{animation:vc-in .88s .14s cubic-bezier(.22,.7,.2,1) both}
-  #home.is-revealing .traces{animation:vc-rise .78s .16s backwards}
-  #home.is-revealing .parts{animation:vc-rise .86s .29s backwards}
+  #home.is-starting .vc-intro{animation:vc-zoom .94s cubic-bezier(.2,.74,.25,1) both}
+  #home.is-revealing .vc-intro{animation:vc-out .46s ease-in forwards}
+  #home.is-revealing .coil{animation:vc-in .82s .06s cubic-bezier(.2,.7,.23,1) both}
+  #home.is-revealing .traces,#home.is-revealing .parts{
+    transform-origin:50% 50%;animation:vc-orbit .8s .14s cubic-bezier(.22,.72,.22,1) backwards
+  }
+  #home.is-revealing .parts{animation-delay:.32s}
 }
-@keyframes vc-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes vc-out{to{opacity:0;transform:scale(.68)}}
-@keyframes vc-in{from{opacity:0;transform:scale(.91)}to{opacity:1;transform:scale(1)}}
-@keyframes vc-rise{from{opacity:0}}
+@keyframes vc-zoom{
+  from{opacity:0;transform:scale(.32)}
+  45%{opacity:1}
+  to{opacity:1;transform:scale(1)}
+}
+@keyframes vc-out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.26)}}
+@keyframes vc-in{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
+@keyframes vc-orbit{from{opacity:0;transform:scale(.68)}to{transform:scale(1)}}
 #home .traces{opacity:.86}
 #home .parts,#home .traces{overflow:visible}
 #home .assembly::before{
