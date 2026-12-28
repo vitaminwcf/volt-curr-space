@@ -209,8 +209,12 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 .result small{color:var(--accent);display:block;margin-bottom:5px}
 #reader .result p{color:var(--muted);font-size:15px;margin:4px 0 0}
 #reader .result:hover{text-decoration:none}
-#dialogTitle{font-size:21px}
-#search{background:var(--page);width:100%;padding:13px 16px;margin:12px 0 0;border-radius:14px;border:1px solid var(--line)}
+#search-dialog{padding:0;border-radius:18px}
+.search-bar{display:flex;align-items:center;padding:6px 10px 6px 18px;gap:8px}
+.search-bar:focus-within{box-shadow:inset 0 0 0 2px var(--sky);border-radius:17px}
+#search{flex:1;background:transparent;border:0;outline:none;padding:11px 0}
+#results:empty{display:none}
+#results:not(:empty){border-top:1px solid var(--line);margin:0 12px}
 #results{padding:4px;overflow:auto;max-height:52dvh;overscroll-behavior:contain}
 #results .result{padding:14px 6px}
 #results strong{font-size:16px}
@@ -537,7 +541,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <a class="skip" href="#main">跳至正文</a><header><nav class="wrap">
 <a href="#home" class="brand" aria-label="Volt Curr Space 维C首页"><span class="mark" aria-hidden="true"></span>Volt Curr Space</a>
 <div class="links"><a href="#home">维C首页</a><a href="#notes">学习笔记</a><a href="#serial">串口助手</a><a href="#pid">PID Lab</a></div>
-<div class="utilities"><button class="find" aria-label="搜索笔记" aria-keyshortcuts="/" title="搜索笔记 (/)"><svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><kbd aria-hidden="true">/</kbd></button><button class="round" id="help" aria-label="连接帮助" title="连接帮助"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2M12 17h.01"/></svg></button><button class="round theme" aria-label="切换夜间模式" aria-pressed="true" title="切换夜间模式"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button></div>
+<div class="utilities"><button class="find" aria-label="搜索笔记" aria-keyshortcuts="/" title="搜索笔记"><svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></button><button class="round" id="help" aria-label="连接帮助" title="连接帮助"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2M12 17h.01"/></svg></button><button class="round theme" aria-label="切换夜间模式" aria-pressed="true" title="切换夜间模式"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button></div>
 </nav></header>
 <div id="reader-sky" aria-hidden="true"><div class="vc-rain"></div></div>
 <main id="main"><div id="landing">
@@ -896,7 +900,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <section class="wrap" id="pid" aria-labelledby="pid-title"></section>
 </div></div><article id="reader" hidden></article></main>
 <footer><div class="wrap">© VitaminWcf<a href="#home">回到顶部 ↑</a></div></footer>
-<dialog id="search-dialog" aria-labelledby="dialogTitle"><div class="line"><strong id="dialogTitle">搜索笔记</strong><button class="close round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><input type="search" name="q" id="search" autocomplete="off" aria-label="搜索笔记" placeholder="搜索标题或公式"><div id="results"></div></dialog>
+<dialog id="search-dialog" aria-label="搜索笔记"><div class="search-bar"><input type="search" name="q" id="search" autocomplete="off" aria-label="搜索笔记" placeholder="搜索标题或公式"><button class="close round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div id="results"></div></dialog>
 <template id="fsbb-template">
 <section class="studio inline-fsbb" data-demo="fsbb" aria-label="FSBB 四开关升降压交互演示">
 <div class="bench"><aside class="settings"><div class="line"><h2>工作条件</h2><button id="reset">重置 ↺</button></div><div class="choice" role="group" aria-label="工作模式预设"><button type="button" data-preset="0">降压</button><button type="button" data-preset="1">过渡</button><button type="button" data-preset="2">升压</button></div><div class="adjust">
@@ -1931,11 +1935,13 @@ function normalizeTerm(value,formula=false){
 }
 function searchNotes(){
   const formula=/[=\/]/.test(search.value);
-  const words=normalizeTerm(search.value,formula).trim().split(/\s+/);
+  const query=normalizeTerm(search.value,formula).trim();
   const list=$("#results");
   list.textContent="";
   const matches=[];
-  const candidates=search.value.trim()?[...chapters,serialTool,pidTool]:chapters;
+  if(!query)return;
+  const words=query.split(/\s+/);
+  const candidates=[...chapters,serialTool,pidTool];
   for(const note of candidates){
     const text=normalizeTerm(note.group+note.title+note.intro+note.body.replace(/<[^>]+>/g,"")+
       (note.id==="note-topologies"?" 交互演示 拓扑比较 补偿电路 串串 串并 并串 并并 双边LCC 选型 调谐":"")+
@@ -1946,7 +1952,7 @@ function searchNotes(){
   }
   // Prefer dedicated lessons over incidental mentions in a formula or example.
   const inTitle=note=>Number(words.every(w=>normalizeTerm(note.title,formula).includes(w)));
-  if(search.value.trim())matches.sort((a,b)=>inTitle(b)-inTitle(a));
+  matches.sort((a,b)=>inTitle(b)-inTitle(a));
   for(const note of matches)list.append(listLink(note,true));
   if(!list.children.length) list.textContent="没有匹配的笔记，试试“整流”或“谐振”。";
 }
