@@ -54,4 +54,8 @@ console.log(`Checked ${checked} local references in index.html.`);
 if (failed) {
   process.exit(1);
 }
+// Run the streaming decoders against fragmented and malformed input.
+execFileSync(process.execPath, ["--test", join(root, "scripts/serial.test.mjs")], {
+  stdio: "inherit",
+});
 console.log("All checks passed.");

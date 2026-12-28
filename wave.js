@@ -81,6 +81,12 @@
     };
   }
 
+  // Let Node exercise the same decoders without starting the browser UI.
+  if (typeof document === "undefined" && typeof module !== "undefined") {
+    module.exports = { Samples, textStream, floatStream };
+    return;
+  }
+
   const canvas = $("traces");
   const ctx = canvas.getContext("2d");
   // Canvas pixels must be repainted when the site palette changes.
