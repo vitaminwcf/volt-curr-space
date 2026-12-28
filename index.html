@@ -424,9 +424,11 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 #home .cover{width:100%;padding:0;grid-template-columns:100%;place-content:center;gap:0}
 #home .coil{margin:0;min-width:0;width:min(96%,calc(var(--screen)*1.22))}
 @media(max-aspect-ratio:4/5){
-  #home .coil{width:min(98%,calc(var(--screen)*.72))}
+  #home .coil{width:min(94%,calc(var(--screen)*.70))}
   #home .assembly{aspect-ratio:580/760}
-  #home .coil-core{width:113.7931%;height:65.78947%;left:-6.89655%;top:17.10526%}
+  /* Keep the winding clear of the narrow axis of the portrait orbit. */
+  #home .coil-core{width:81.931%;height:47.36842%;left:9.0345%;top:26.31579%}
+  #home .parts .part-face{scale:.92}
 }
 #home .parts [data-device] .part-hit{cursor:help}
 .orbit-hint{
