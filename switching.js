@@ -2,8 +2,8 @@
 const switchingNotes=(()=>{
 "use strict";
 const groups={
-  pwm:["从脉冲面积到逆变输出","调制策略与谐波","电流跟踪与整流"],
-  soft:["开关过程与损耗","谐振换流电路","全桥与谐振变流"]
+  pwm:["从脉冲面积到逆变输出","调制策略与谐波","电流跟踪与整流","载波同步与死区效应"],
+  soft:["开关过程与损耗","谐振换流电路","全桥与谐振变流","带宽与换流条件"]
 };
 const catalog=[];
 function lesson(key,slug,section,title,intro,lab,blocks,check,answer,links=[]){
@@ -195,8 +195,8 @@ function directory(host,topic){
  experiment(host.querySelector('.sw-anchor'),pwm?'carrier':'zvs');
  topic.notes.forEach((note,i)=>{
    if(i%2===0)host.insertAdjacentHTML('beforeend','<h2 class="sw-group">'+groups[topic.key][i/2]+'</h2>');
-   const l=note.switching;
-   host.insertAdjacentHTML('beforeend','<a class="result sw-row" href="#'+note.id+'"><small>§ '+l.section+'</small><strong>'+note.title+'</strong><p>'+note.intro+'</p></a>');
+   const l=note.switching||note.modern;
+   host.insertAdjacentHTML('beforeend','<a class="result sw-row" href="#'+note.id+'"><small>§ '+(l.section||l.chapter)+'</small><strong>'+note.title+'</strong><p>'+note.intro+'</p></a>');
  });
  host.insertAdjacentHTML('beforeend','<div class="sw-links">'+source+'</div>');
 }
