@@ -213,6 +213,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 .search-bar{display:flex;align-items:center;padding:6px 10px 6px 18px;gap:8px}
 .search-bar:focus-within{box-shadow:inset 0 0 0 2px var(--sky);border-radius:17px}
 #search{flex:1;background:transparent;border:0;outline:none;padding:11px 0}
+#search-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #results:empty{display:none}
 #results:not(:empty){border-top:1px solid var(--line);margin:0 12px}
 #results{padding:4px;overflow:auto;max-height:52dvh;overscroll-behavior:contain}
@@ -693,8 +694,17 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
   const lanes=[[0,0,3.5,.55],[2,null,3.1,.12],[3,2,4.1,.29],[5,null,3.8,.73],
     [6,null,3.25,.41],[7,4,4.5,.92],[8,null,3.7,.03]];
   home.querySelectorAll(".board").forEach((board,i)=>pulses(board,traces,pads,lanes,i===1,false));
+  let inView=true;
+  function syncPulses(){
+    home.classList.toggle("pcb-paused",document.hidden||!inView);
+  }
+  document.addEventListener("visibilitychange",syncPulses);
+  syncPulses();
   if("IntersectionObserver" in window){
-    new IntersectionObserver(([e])=>home.classList.toggle("pcb-paused",!e.isIntersecting)).observe(home);
+    new IntersectionObserver(([entry])=>{
+      inView=entry.isIntersecting;
+      syncPulses();
+    }).observe(home);
   }
   if(!home.classList.contains("is-starting"))return;
   const bus=home.querySelector(".bus-pair");
@@ -993,7 +1003,10 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <section class="wrap" id="pid" aria-labelledby="pid-title"></section>
 </div></div><article id="reader" hidden></article></main>
 <footer><div class="wrap">© VitaminWcf<a href="#home">回到顶部 ↑</a></div></footer>
-<dialog id="search-dialog" aria-label="搜索笔记"><div class="search-bar"><input type="search" name="q" id="search" autocomplete="off" aria-label="搜索笔记" placeholder="搜索标题或公式"><button class="close round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div id="results"></div></dialog>
+<dialog id="search-dialog" aria-label="搜索笔记"><div class="search-bar"><input type="search" name="q" id="search" aria-controls="results" autocomplete="off" aria-label="搜索笔记" placeholder="搜索标题或公式"><button class="close round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <div id="search-status" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="results"></div>
+</dialog>
 <template id="fsbb-template">
 <section class="studio inline-fsbb" data-demo="fsbb" aria-label="FSBB 四开关升降压交互演示">
 <div class="bench"><aside class="settings"><div class="line"><h2>工作条件</h2><button id="reset">重置 ↺</button></div><div class="choice" role="group" aria-label="工作模式预设"><button type="button" data-preset="0">降压</button><button type="button" data-preset="1">过渡</button><button type="button" data-preset="2">升压</button></div><div class="adjust">
@@ -2017,7 +2030,7 @@ function readNote(note){
     article.querySelector(".next").before(related);
   }
 }
-const search=$("#search");
+const search=$("#search"),searchStatus=$("#search-status");
 function normalizeTerm(value,formula=false){
   return value.toLowerCase().normalize("NFKC").replace(/ć/g,"c").replace(/一线总线|单总线/g,"1wire").replace(/以太网/g,"ethernet").replace(/蓝牙/g,"ble")
     .replace(/无线电能传输|wpt/g,"无线充电").replace(/超电(?!容)/g,"超级电容")
@@ -2032,7 +2045,7 @@ function searchNotes(){
   const list=$("#results");
   list.textContent="";
   const matches=[];
-  if(!query)return;
+  if(!query){searchStatus.textContent="";return}
   const words=query.split(/\s+/);
   const candidates=[...chapters,serialTool,pidTool];
   for(const note of candidates){
@@ -2047,7 +2060,9 @@ function searchNotes(){
   const inTitle=note=>Number(words.every(w=>normalizeTerm(note.title,formula).includes(w)));
   matches.sort((a,b)=>inTitle(b)-inTitle(a));
   for(const note of matches)list.append(listLink(note,true));
-  if(!list.children.length) list.textContent="没有匹配的笔记，试试“整流”或“谐振”。";
+  if(!matches.length)list.textContent="没有匹配的笔记，试试“整流”或“谐振”。";
+  const summary=matches.length?"找到 "+matches.length+" 条匹配结果。":"没有匹配的笔记。";
+  if(searchStatus.textContent!==summary)searchStatus.textContent=summary;
 }
 $(".find").onclick=()=>{
   search.value="";
