@@ -1,4 +1,4 @@
-// Read-only repository checks: JS syntax and local references in index.html.
+// Read-only repository checks: JS syntax, local references and tests.
 // Run with: node scripts/check.mjs
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -54,8 +54,9 @@ console.log(`Checked ${checked} local references in index.html.`);
 if (failed) {
   process.exit(1);
 }
-// Run the streaming decoders against fragmented and malformed input.
-execFileSync(process.execPath, ["--test", join(root, "scripts/serial.test.mjs")], {
+// 3. Run the streaming decoder and interactive note regression suites.
+execFileSync(process.execPath, ["--test", "scripts/serial.test.mjs", "scripts/notes.test.mjs"], {
+  cwd: root,
   stdio: "inherit",
 });
 console.log("All checks passed.");
