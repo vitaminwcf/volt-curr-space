@@ -365,23 +365,28 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 #home.is-starting .coil{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){
   #home.is-starting .vc-intro,#home.is-revealing .vc-intro{
-    display:block;position:absolute;inset:0;margin:auto;width:clamp(100px,18vmin,180px);
-    height:auto;pointer-events:none;z-index:1;filter:drop-shadow(0 0 20px var(--blue-halo))
+    --mark-scale:.18;display:block;position:absolute;top:50%;left:50%;width:100%;
+    height:auto;pointer-events:none;z-index:1;transform-origin:center;
   }
-  #home.is-starting .vc-intro{animation:vc-zoom .94s cubic-bezier(.2,.74,.25,1) both}
-  #home.is-revealing .vc-intro{animation:vc-out .46s ease-in forwards}
-  #home.is-revealing .coil{animation:vc-in .82s .06s cubic-bezier(.2,.7,.23,1) both}
+  @media(max-aspect-ratio:4/5){#home .cover .vc-intro{--mark-scale:.39}}
+  #home.is-starting .vc-intro{animation:vc-zoom .78s cubic-bezier(.2,.74,.25,1) both}
+  #home.is-revealing .vc-intro{animation:vc-out .72s cubic-bezier(.56,0,.85,.48) both}
+  #home.is-revealing .coil{animation:vc-in .78s .47s cubic-bezier(.2,.7,.23,1) both}
   #home.is-revealing .traces,#home.is-revealing .parts{
-    transform-origin:50% 50%;animation:vc-orbit .8s .14s cubic-bezier(.22,.72,.22,1) backwards
+    transform-origin:50% 50%;animation:vc-orbit .8s .56s cubic-bezier(.22,.72,.22,1) backwards
   }
-  #home.is-revealing .parts{animation-delay:.32s}
+  #home.is-revealing .parts{animation-delay:.73s}
 }
 @keyframes vc-zoom{
-  from{opacity:0;transform:scale(.32)}
+  from{opacity:0;transform:translate(-50%,-50%) scale(.055)}
   45%{opacity:1}
-  to{opacity:1;transform:scale(1)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(var(--mark-scale))}
 }
-@keyframes vc-out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.26)}}
+@keyframes vc-out{
+  from{transform:translate(-50%,-50%) scale(var(--mark-scale))}
+  58%{opacity:1}
+  to{opacity:0;transform:translate(-50%,-50%) scale(2.5)}
+}
 @keyframes vc-in{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
 @keyframes vc-orbit{from{opacity:0;transform:scale(.68)}to{transform:scale(1)}}
 #home .traces{opacity:.86}
@@ -569,8 +574,8 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
     if(motion.matches || !home.querySelector(".orbit-flow"))return finish();
     setTimeout(()=>{
       if(!home.classList.replace("is-starting","is-revealing"))return;
-      setTimeout(finish,1200);
-    },Math.max(0,1080-(performance.now()-start)));
+      setTimeout(finish,1600);
+    },Math.max(0,920-(performance.now()-start)));
   },{once:true});
 })();
 </script>
