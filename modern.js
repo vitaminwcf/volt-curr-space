@@ -20,6 +20,26 @@ const refs=[
 ["MathWorks · 方波的傅里叶展开","https://blogs.mathworks.com/cleve/2014/02/03/surprising-svd-square-waves-and-pi/"],
 ["ADI · 环路频响与稳定性","https://www.analog.com/en/resources/technical-articles/understanding-power-supply-loop-stability-and-compensation-part-2.html"]
 ];
+const sixthBook="https://aijiaocai.com/textbook/details?textbook_id=3776034";
+const reading={
+ pulse:["MIT · 周期脉冲的傅里叶级数","https://web.mit.edu/6.003/F11/www/handouts/lec16.pdf"],
+ fft:["MathWorks · FFT 与单边幅值谱","https://www.mathworks.com/help/matlab/ref/fft.html"],
+ svm:["Imperix · 空间矢量调制","https://imperix.com/doc/wp-content/uploads/post_to_pdf/TN145.pdf"],
+ power:["Imperix · 跟网型逆变器的功率控制","https://imperix.com/doc/wp-content/uploads/post_to_pdf/TN167.pdf"],
+ neutral:["Electrical Installation Guide · 中性线与三次谐波","https://www.electrical-installation.org/enwiki/Sizing_the_neutral_conductor"],
+ rhp:["TI · TPS43000 升压级的右半平面零点","https://www.ti.com/lit/ds/symlink/tps43000.pdf"],
+ slope:["TI · 电流模式控制与斜坡补偿","https://www.ti.com/lit/an/snva555/snva555.pdf"],
+ pi:["Imperix · PI 电流控制","https://imperix.com/doc/wp-content/uploads/post_to_pdf/TN109.pdf"],
+ delay:["Imperix · 数字控制延时","https://imperix.com/doc/help/discrete-control-delay"],
+ qrr:["TI · 体二极管反向恢复","https://www.ti.com/lit/ta/ssztc00/ssztc00.pdf"],
+ overlap:["Iowa State · 换相重叠与直流侧电压","https://home.engineering.iastate.edu/~jdm/hvdclearn/AllYear1Modules/Module%201a.pdf"],
+ inv:["Iowa State · 逆变与换相角度","https://home.engineering.iastate.edu/jdm/ee552/HVDC2.pdf"],
+ rl:["IIT Bombay · 单相交流调压","https://www.ee.iitb.ac.in/~sequel/sequelapp/PE_AC_controller_1.pdf"],
+ matrix:["ETH Zürich · 矩阵变换器","https://www.ams-publications.ee.ethz.ch/uploads/tx_ethpublications/IECON_2008_tutorial-301.pdf"],
+ dead:["Imperix · 死区时间","https://imperix.com/doc/help/dead-time-selection-for-imperix-power-modules"],
+ res:["MIT · 串联谐振带宽与品质因数","https://web.mit.edu/6.101/www/s2020/handouts/L01_4.pdf"],
+ zvs:["TI · 移相全桥零电压换流设计","https://www.ti.com/lit/an/slua107a/slua107a.pdf"]
+};
 const book="https://aijiaocai.com/textbook/details?textbook_id=526102";
 const A="var(--accent)",B="var(--sky)",C="var(--ink)",M="var(--muted)",G="var(--line)";
 const pi=Math.PI,sin=Math.sin,cos=Math.cos,rad=v=>v*pi/180,f=(x,d=2)=>Number(x.toFixed(d)).toString();
@@ -154,7 +174,7 @@ lesson("methods","clarke-park","2.2–2.3","Clarke、Park 与瞬时功率","把�
 [["电压角 θ","°",0,360,1,45],["坐标角 γ","°",0,360,1,45]],([a,b])=>{
  let x=cos(rad(a)),y=sin(rad(a)),line=(u,v,k)=>path("M220 115l"+u+" "+v,k,3);
  return svg(path("M83 115H357 M220 8V222",M,1)+label(373,120,"α")+label(203,16,"β")+'<g transform="rotate('+(-b)+' 220 115)">'+line(92,0,A)+line(0,-92,A)+'</g>'+label(220+108*cos(rad(b)),120-108*sin(rad(b)),"d",A)+label(220-108*sin(rad(b)),120-108*cos(rad(b)),"q",A)+line(x*75,-y*75,B)+dot(220+x*75,115-y*75,B,5),236,"静止、旋转坐标系与电压矢量")+output([["α / β",f(x)+" / "+f(y)],["d / q",f(cos(rad(a-b)))+" / "+f(sin(rad(a-b)))]])
-},[15,8],["grid-dq","svpwm","sequence"]);
+},[15,8],["grid-dq","svpwm","sequence","switch-vector","dq-power"]);
 lesson("methods","sequence","2.4","对称分量 · 三相不平衡怎么拆？","只降低 a 相的幅值，观察原来平衡的三相电压中出现了多少负序和零序。",
 ["三个同频相量组","正序按 a、b、c 顺序，负序反向，零序三相同相。令算子 z = exp(j120°)，三相电压相量分别为 A、B、C。","U₀ = (A+B+C)/3；U₁ = (A+zB+z²C)/3；U₂ = (A+z²B+zC)/3","单相跌落的算例","令 A = k，B = z²，C = z，幅值用标幺值表示。于是 U₁ = (k+2)/3，U₂ = U₀ = (k−1)/3。上图显示幅值，负号所代表的 180° 相移不在柱长中体现。","为什么 dq 中出现二倍频？","负序相对静止坐标反向旋转，在正序同步坐标中以两倍基频反向旋转。零序电压在线电压相减时抵消。三线制无中性线回路时，零序线电流无法流通。"],
 [["a 相剩余电压","%",0,100,5,70]],([v])=>{
@@ -167,7 +187,7 @@ lesson("dynamics","buck-model","5.1–5.3","Buck · 从开关状态到小信号�
 [["电感","µH",20,500,10,100],["电容","µF",50,1000,10,220]],([l,c])=>{
  let a=l*c*1e-12,b=l*1e-6/6;
  return buck(false,true)+output([["固有频率",f(1/(2*pi*Math.sqrt(a)))+" Hz"],["阻尼比",f(b/(2*Math.sqrt(a)),3)]])+'<p>分子 <code>24</code>　分母 <code>'+a.toExponential(4)+' '+b.toExponential(4)+' 1</code></p><a href="#pid-buck-'+l+'-'+c+'">将此模型带入 PID Lab →</a>'
-},[3],["loop-gain","buck","spwm-filter"]);
+},[3],["buck-perturb","buck-damping","loop-gain","buck","spwm-filter"]);
 
 lesson("dynamics","loop-gain","5.4–5.5","PWM 增益与闭环相位裕度","把控制电压、占空比、输出和反馈串起来，看看增加增益怎样改变交越频率。",
 ["先统一各环节单位","锯齿波峰峰值为 Vm，控制电压在斜坡范围内时，小信号 PWM 增益为 1/Vm。令补偿器为 Gc，功率级为 Gvd，采样系数为 H，则环路增益为 Gc Gvd H / Vm。","T(s) = K / [(1+s/ω₁)(1+s/ω₂)]","用两个实极点做实验","这里单独取一个简化环路，第一极点 100 Hz，第二极点可调。横轴为对数频率，水平线是 0 dB。找到增益等于 1 的位置 fc，再用 180° 加上该处环路相角得到相位裕度。","为什么不能只追求带宽？","增大 K 通常把交越点推向高频，此时两个极点带来的相位滞后更大。若还有纯延时 Td，在 fc 处会再损失 360°·fc·Td。本例无右半平面极点且只有一个交越点，复杂系统要检查完整频响。"],
@@ -176,7 +196,259 @@ lesson("dynamics","loop-gain","5.4–5.5","PWM 增益与闭环相位裕度","把
  for(let j=0;j<48;j++){let t=(a+b)/2;if(db(t)>0)a=t;else b=t}
  let pm=180-(Math.atan(a/100)+Math.atan(a/h))*180/pi;
  return plot([x=>db(10**(1+4*x))],["幅值 / dB"],110,"10 Hz　　100 Hz　　1 kHz　　10 kHz　　100 kHz").replace('</svg>',dot(20+100*Math.log10(a/10),94,B,5)+label(390,88,"0 dB",M,12)+'</svg>')+output([["交越频率",f(a,1)+" Hz"],["相位裕度",f(pm,1)+"°"]])
-},[17,3],["buck-model","grid-dq"]);
+},[17,3],["buck-model","grid-dq","pi-current","delay-margin"]);
+
+// 频谱与三相量。柱高按本组最大绝对值归一化，负值画在基线下方。
+function stems(values,caption,step=1){
+ const signed=values.some(v=>v<0), y=signed?89:150, scale=(signed?68:124)/(Math.max(...values.map(Math.abs))||1);
+ const dx=392/(values.length-1);
+ let s=path("M16 "+y+"H424",M,1);
+ values.forEach((v,k)=>{
+  const x=24+k*dx, tip=y-v*scale, color=v<0?B:A;
+  s+=path("M"+x+" "+y+"V"+tip,color,Math.min(8,dx*.44))+dot(x,tip,color,2);
+  if(k%step===0)s+=label(x,173,k,M,13);
+ });
+ return svg(s+label(220,198,caption,M,13),206,caption);
+}
+lesson("methods","pulse-spectrum","2.1.1","矩形脉冲 · 哪些谐波会消失？","固定脉冲高度，只改宽度，看看频谱中哪些位置会落到零。",[
+ "先看第 0 根谱线","把每周期宽 DT、高 12 V 的正脉冲放在时间原点两侧，其余时间为零。一个周期的面积除以 T 就是直流分量。波形关于原点对称，正弦系数为零。",
+ "U₀ = 12D　　aₙ = (2/T)∫<sub>−DT/2</sub><sup>DT/2</sup> 12 cos(2πnt/T) dt<br> Aₙ = |aₙ| = 24|sin(nπD)|/(nπ)，n ≥ 1",
+ "把占空比调成 25%","此时直流为 3 V，基波峰值约 5.40 V。第 4、8、12 次谐波都满足 nD 为整数，积分恰好跨过整周期，正负面积抵消。",
+ "平移脉冲会怎样？","把同一脉冲移到周期起点，正弦系数一般不再为零，但各次幅值不变。图中画的是单边峰值谱，计算交流分量的有效值还要除以 √2。"],
+ [["占空比 D","%",5,95,5,25],["谐波次数 n","次",1,12,1,4]],([d,n])=>{
+ const a=Array.from({length:13},(_,k)=>k?24*Math.abs(sin(k*pi*d/100))/(k*pi):12*d/100);
+ return stems(a,"谐波次数 n · 第 0 项为直流")+output([["直流",f(a[0])+" V"],["基波峰值",f(a[1])+" V"],["第 "+n+" 次峰值",f(a[n])+" V"]]);
+},["pulse"],["fourier-lab","dft-window","pwm-spectrum"]);
+
+lesson("methods","dft-window","2.1.2","DFT · 单一正弦为什么有好几根谱线？","每秒采 3200 点，取连续 64 点做一次离散傅里叶变换。把 250 Hz 调到 275 Hz 试试。",[
+ "每根谱线相隔多少？","第 k 个频点用一段恰好转 k 圈的复指数去匹配信号。这里记录窗为 N/fₛ = 20 ms，频点间距为 50 Hz。FFT 是计算 DFT 的快速算法。",
+ "X[k] = Σ x[n] exp(−j2πkn/N)，n = 0,…,N−1<br>fₖ = kfₛ/N　　Δf = fₛ/N",
+ "整周期与频谱泄漏","1 V 峰值的 250 Hz 正弦在窗内走完 5 周期，k = 5 处读到 1 V。275 Hz 只走完 5.5 周期，矩形窗截取的片段周期延拓后不再是原正弦，能量分散到相邻频点。",
+ "单边谱怎么读？","实信号的正负频率成共轭对，合并后取 2|X[k]|/N。直流和第 32 点各自只算一次。最大谱线所在频率只是估计，补零能加密显示，不能替代更长的观测时间。"],
+ [["正弦频率","Hz",100,1400,5,250]],([hz])=>{
+ const spectrum=Array.from({length:33},(_,k)=>{
+  let re=0,im=0;
+  for(let n=0;n<64;n++){
+   const v=wave(hz*n/3200),p=2*pi*k*n/64;
+   re+=v*cos(p);im-=v*sin(p);
+  }
+  return Math.hypot(re,im)*(k===0||k===32?1:2)/64;
+ });
+ const peak=Math.max(...spectrum);
+ return stems(spectrum,"频点 k · 相邻谱线间隔 50 Hz",4)+output([["窗内周期数",f(hz/50)],["最高谱线",spectrum.indexOf(peak)*50+" Hz"],["对应峰值",f(peak,3)+" V"]]);
+},["fft"],["pulse-spectrum","harmonics"]);
+
+lesson("methods","switch-vector","2.2.3","空间矢量 · 八种开关状态落在哪里？","逐个切换三相桥臂，对照线电压、共模电压和 αβ 平面中的位置。",[
+ "先确定电压参考点","三相两电平桥的直流母线为 300 V。以负端为参考，1 表示上管导通，0 表示下管导通。三相桥臂电压分别是 300 倍的 a、b、c 三个开关位。",
+ "uα = 300(2a−b−c)/3　　uβ = 300(b−c)/√3<br>uAB = 300(a−b)　　u共模 = 300(a+b+c)/3",
+ "为什么外面只有六个点？","100 对应 (200, 0) V，110 对应 (100, 173.2) V。两者长度同为 200 V，方向差 60°。依次切换得到正六边形的六个顶点。",
+ "比较 000 和 111","两种状态的线电压都为零，矢量都在原点，但共模电压相差 300 V。调制时分配两个零矢量的时间，还会影响桥臂切换顺序。"],
+ [["开关状态",["000","100","110","010","011","001","101","111"],1]],([k])=>{
+ const bits=[0,4,6,2,3,1,5,7][k],a=bits>>2,b=bits>>1&1,c=bits&1;
+ const xy=j=>[220+86*cos(j*pi/3),111-86*sin(j*pi/3)];
+ const pts=Array.from({length:6},(_,j)=>xy(j));
+ const x=220+43*(2*a-b-c),y=111-43*Math.sqrt(3)*(b-c);
+ return svg(path("M82 111H358M220 10V212",G)+label(370,116,"α")+label(207,16,"β")+path("M"+pts.join("L")+"Z",M,1)+pts.map(p=>dot(...p,B)).join("")+path("M220 111L"+x+" "+y,A,3)+dot(x,y,A,6),222,"开关矢量与六边形")+output([["矢量幅值",k===0||k===7?"0 V":"200 V"],["线电压 AB",300*(a-b)+" V"],["共模电压",100*(a+b+c)+" V"]]);
+},["svm",15],["clarke-park","svpwm","pwm-bus"]);
+
+lesson("methods","dq-power","2.3、7.5.3","dq 功率 · 无功的负号从哪里来？","保持电流峰值不变，让电流从滞后变为超前，观察 P、Q 怎样变化。",[
+ "先定电流方向","对称正弦三相电源向负载送电，电流流入负载为正，感性负载吸收的无功为正。采用幅值不变变换，d 轴跟随电压，q 轴沿正转方向超前 d 轴 90°。",
+ "P = 1.5(u_d i_d + u_q i_q)<br>Q = 1.5(u_q i_d − u_d i_q)",
+ "用峰值算一遍","相电压峰值 310 V，电流峰值 10 A，滞后 30° 时 i_d = 8.66 A，i_q = −5 A。此时 u_q = 0，得到 P ≈ 4.03 kW，Q = 2.325 kvar。",
+ "i_d = Iₘ cos φ　　i_q = −Iₘ sin φ",
+ "换个方向再检查","把滞后角调到 −30°，有功不变而无功反号。若改用并网逆变器的注入电流，先核对功率参考方向。图中为同一相按各自峰值归一化的波形。"],
+ [["电流滞后角 φ","°",-90,90,5,30]],([p])=>{
+ const a=rad(p);
+ return plot([wave,x=>wave(x-p/360)],["相电压","相电流"])+output([["有功 P",f(4.65*cos(a))+" kW"],["无功 Q",f(4.65*sin(a),3)+" kvar"],["q 轴电流",f(-10*sin(a))+" A"]]);
+},["power",8],["clarke-park","grid-dq","pf-thd"]);
+
+lesson("methods","triplen","2.4","三次谐波 · 中性线电流为何会相加？","三相负载相同，基波在中性线抵消。把谐波次数从 1 调到 3 再看。",[
+ "把时间差换成相位差","三相四线制中，假定三相电流波形完全相同，依次相差基波周期的三分之一。对第 h 次谐波，同样的时间差对应 h 倍的相位差。",
+ "İₙ = İₐ [1 + exp(−j2πh/3) + exp(j2πh/3)]",
+ "按余数判断相序","h 除以 3 余 1 为正序，余 2 为负序，余 0 为零序。5 次和 7 次的相序相反，但三相相加都为零。3 次和 9 次的三相分量同相。",
+ "算的是哪一条线？","若每相三次谐波有效值为 4 A，以流回电源为中性线正方向，中性线该次有效值为 12 A。不同次数要按平方和开方合成。三相三线制没有这条中性线回路。"],
+ [["谐波次数 h","次",1,15,1,3],["每相该次有效值","A",1,10,1,4]],([h,i])=>{
+ const phases=[0,-1,1].map(j=>x=>wave(x+j*(h%3)/3));
+ return plot(phases,["a 相","b 相","c 相"],1.15,"基波 50 Hz · 图示 "+50*h+" Hz 的一个周期 · 同相时重合")+output([["相序",["零序","正序","负序"][h%3]],["相位差",h%3*120+"°"],["中性线有效值",(h%3?0:3*i)+" A"]]);
+},["neutral",10],["sequence","harmonics","pf-thd"]);
+
+// 从平均模型到电流环
+lesson("dynamics","buck-perturb","5.2","小信号线性化 · 丢掉的乘积有多大？","输入电压和占空比一起变化，比较 Buck 新稳态的精确值与一阶估计。",[
+ "从同一个工作点出发","理想 Buck 保持连续导通，初始输入 24 V，占空比 0.5，输出 12 V。分别给输入和占空比一个增量，把乘积完全展开。",
+ "ΔUₒ = 0.5ΔUᵢ + 24ΔD + ΔUᵢΔD",
+ "对照两种算法","输入增加 4 V，占空比增加 0.1，线性估计得到 16.4 V，直接算 28 × 0.6 得 16.8 V。差的 0.4 V 正是最后一项。图中两项增量从零同步变到设定值。",
+ "为什么叫二阶小量？","两项增量同时减半，前两项各减半，误差只剩四分之一。单独改变一项时误差为零，这只说明理想静态乘积关系，不能据此忽略电感与电容的过渡过程。"],
+ [["输入增量","V",-8,8,1,4],["占空比增量","",-0.3,0.3,0.01,0.1]],([u,d])=>{
+ const linear=x=>(.5*u+24*d)*x,exact=x=>linear(x)+u*d*x*x;
+ return plot([exact,linear],["精确增量","一阶增量"],Math.max(1,Math.abs(linear(1))+Math.abs(u*d)),"扰动由 0 增至设定值 · 中线为零增量")+output([["新稳态",f(12+exact(1))+" V"],["一阶估计",f(12+linear(1))+" V"],["精确值减估计",f(u*d)+" V"]]);
+},[3],["buck-model","buck-damping","buck"]);
+
+lesson("dynamics","buck-damping","5.2–5.3","Buck 的双极点 · 负载怎样影响振铃？","固定 L 和 C，改变负载电阻。观察同一个小阶跃下，输出要摆动几次才接近终值。",[
+ "把分母写成标准型","理想连续导通 Buck 取 L = 100 µH，C = 100 µF，输出接纯电阻 R。将控制到输出传递函数的分母除以 LC，和标准二阶系统逐项比较。",
+ "s² + s/(RC) + 1/(LC) = s² + 2ζω₀s + ω₀²<br>ω₀ = 1/√(LC)　　ζ = √(L/C)/(2R)",
+ "电阻变大，阻尼变小","R = 2 Ω 时，ζ = 0.25，固有频率约 1.59 kHz。在欠阻尼条件下，极点虚部决定振铃频率，阶跃峰值比终值高约 44.4%。",
+ "ω_d = ω₀√(1−ζ²)　　超调量 = exp(−πζ/√(1−ζ²)) × 100%",
+ "什么时候不能照搬？","图中为单位终值的开环小信号响应。R 降到 0.5 Ω 时达到临界阻尼。进入断续导通、加入电容 ESR 或接入闭环后，都要重新写模型。"],
+ [["负载 R","Ω",0.5,5,0.1,2]],([r])=>{
+ const z=.5/r,w=Math.sqrt(1-z*z);
+ const response=x=>{const t=30*x;return 1-Math.exp(-z*t)*(w?cos(w*t)+z*sin(w*t)/w:1+t)};
+ return plot([response,()=>1],["输出增量","终值"],1.05,"0 至 3 ms · 归一化响应",1)+output([["阻尼比",f(z,3)],["振铃频率",w?f(1e4*w/(2*pi),0)+" Hz":"无振铃"],["超调量",f(w?100*Math.exp(-pi*z/w):0,1)+"%"]]);
+},[3,17],["buck-model","loop-gain","boost-rhp"]);
+
+lesson("dynamics","boost-rhp","5.2–5.3","Boost 右半平面零点 · 升压前为什么先掉压？","在占空比刚增大的瞬间，电感电流来不及变，先看二极管能给输出送去多少电流。",[
+ "先看第一个开关周期的平均量","理想 Boost 工作在 CCM，输入 12 V，L = 100 µH，输出为电阻负载。开关导通时二极管截止，输出只在关断段得到电感电流。占空比增加 0.01，平均送出电流先减少约 0.01I_L。",
+ "C·duₒ/dt = (1−d)i_L − uₒ/R　　L·di_L/dt = Uᵢ − (1−d)uₒ",
+ "再看传递函数的分子","固定输入，对两式线性化。令 a = 1−D，消去电感电流扰动，分子为 aUₒ − sLI_L。代入 I_L = Uₒ/(Ra)，得到正实零点。",
+ "Gvd(s) = (aUₒ − sLI_L)/(LCs² + Ls/R + a²)<br>f_z = R(1−D)²/(2πL)",
+ "升压比越高，零点越低","D = 0.5、R = 12 Ω 时，稳态输出 24 V，零点约 4.77 kHz。增大 D，最终电压升高，但零点向低频移动。它使相位进一步滞后，设计电压环时要留出频率间隔。"],
+ [["占空比 D","%",20,70,1,50],["负载 R","Ω",6,24,1,12]],([d,r])=>{
+ const a=1-d/100,i=12/(a*a*r);
+ return svg(box(18,36,104,42,"电感电流",A)+path("M122 57H190M180 50L190 57L180 64",A)+box(190,36,90,42,"1 − d",B)+path("M280 57H339M329 50L339 57L329 64",B)+box(339,36,86,42,"输出")+label(220,111,"平均送出电流 · 占空比增加 0.01 的瞬间",M)+label(220,140,f(a*i,3)+" A　→　"+f((a-.01)*i,3)+" A",B,18),165,"升压级平均电流路径")+output([["原稳态输出",f(12/a)+" V"],["新稳态输出",f(12/(a-.01))+" V"],["原工作点零点",f(r*a*a*5/pi)+" kHz"]]);
+},["rhp",3],["boost","buck-perturb","loop-gain"]);
+
+lesson("dynamics","slope-comp","5.4","峰值电流控制 · 为什么会一高一低？","给某一周期的谷值一点偏差，观察这个偏差在后续周期中是收敛还是放大。",[
+ "峰值相同，关断时刻不同","固定频率、连续导通的 Buck，假设一个周期内电压不变。上升斜率 m₁ 和下降斜率的绝对值 m₂ 均取正。把斜率为 mₐ 的补偿斜坡 加到采样电流上，峰值指令保持不变。",
+ "Δt = −δiₙ/(m₁+mₐ)<br>δiₙ₊₁ = δiₙ + (m₁+m₂)Δt = λδiₙ",
+ "从一个周期推到下一个","按稳态伏秒平衡，m₂/m₁ = D/(1−D)。令 m₁ = 1，D = 0.6 且不加斜坡，λ = −1.5，谷值误差每周期反号并放大。将 mₐ 调到 0.5 后，λ 约为 −0.67。",
+ "λ = (mₐ−m₂)/(m₁+mₐ)　　|λ| &lt; 1 ⇔ mₐ &gt; (m₂−m₁)/2",
+ "读图时看比例","柱高按本组最大绝对值缩放，初始偏差归一为 1。这里只跟踪局部扰动，实际电流会受到限幅和工作模式的约束。芯片用采样电压比较时，三个斜率要先折算到同一侧。"],
+ [["占空比","%",20,75,1,60],["补偿斜率 mₐ / m₁","",0,3,0.05,0]],([d,m])=>{
+ const k=(m-d/(100-d))/(1+m),a=Math.abs(k);
+ return stems(Array.from({length:9},(_,j)=>k**j),"周期序号 n · 谷值偏差")+output([["逐周期倍率 λ",f(k,3)],["第 8 周期偏差",f(k**8,3)],["局部扰动",Math.abs(a-1)<1e-9?"等幅":a<1?"衰减":"放大"]]);
+},["slope"],["buck-model","pwm-current","loop-gain"]);
+
+lesson("dynamics","pi-current","7.6.1","RL 电流环 · PI 两个增益怎么算？","给定电感、电阻和交越频率，从电压指令推到电流响应。",[
+ "先看控制器的输出单位","假设控制器直接给出电压指令，反馈电流单位为 A，忽略调制延时与饱和。串联 RL 对象为 1/(Ls+R)，用 PI 的零点对准对象的极点。",
+ "C(s) = Kp + Ki/s　　Ki/Kp = R/L",
+ "用交越频率定增益","相消后开环为 Kp/(Ls)。令频率 ωc 处幅值为 1，闭环就是 ωc/(s+ωc)。当 L = 2 mH、R = 0.4 Ω、fc = 500 Hz，得到 Kp ≈ 6.28 V/A，Ki ≈ 1257 V/(A·s)。",
+ "ωc = 2πfc　　Kp = Lωc　　Ki = Rωc",
+ "把结果带回阶跃曲线","单位阶跃达到终值 63.2% 约需 1/ωc，此例为 0.318 ms。若控制器输出的是占空比，还要把调制增益计入开环。参数失配或数字延时都会破坏理想响应。"],
+ [["电感 L","mH",0.5,5,0.1,2],["电阻 R","Ω",0.1,2,0.1,0.4],["交越频率","Hz",100,1500,50,500]],([l,r,h])=>{
+ const w=2*pi*h;
+ return plot([x=>1-Math.exp(-w*.005*x),()=>1],["电流","指令"],.56,"0 至 5 ms · 单位电流阶跃",.5)+output([["Kp",f(l*w/1000)],["Ki",f(r*w,1)],["时间常数",f(1000/w,3)+" ms"]]);
+},["pi",8],["pwm-current","grid-dq","delay-margin"]);
+
+lesson("dynamics","delay-margin","5.5、7.6.1","数字控制 · 晚一拍会损失多少相位？","开环幅值曲线没动，为什么相位裕度变小了？把采样到输出的延迟换成角度。",[
+ "从正弦信号看延时","同一个波形向右平移 T_d，在频率 f 下就晚了 fT_d 个周期。把采样、计算与更新造成的延迟近似成纯延时，幅值增益为 1。",
+ "G延时(s) = exp(−sT_d)　　Δφ = −360° fT_d",
+ "在交越点算一次","采样频率 20 kHz，每拍 50 µs。若总延时为 1.5 拍，交越频率为 2 kHz，则损失 54°。原相位裕度 65°，现在只剩 11°。",
+ "怎样找回裕度？","固定延时，把交越频率减半，损失的角度也减半。先弄清采样点和 PWM 寄存器的生效时刻，避免重复计入延时。图中只估算单一交越点的变化，实际离散系统还要核对完整频响。"],
+ [["交越频率","Hz",500,4000,100,2000],["总延时","拍",0,2,0.1,1.5]],([h,n])=>{
+ const t=n/20000,p=360*h*t;
+ return plot([wave,x=>wave(x-h*t)],["原信号","延时后"],1.15,"一个交越频率周期")+output([["总延时",f(t*1e6)+" µs"],["相位损失",f(p,1)+"°"],["估计裕度",f(65-p,1)+"°"]]);
+},["delay",17],["loop-gain","pi-current","pwm-sampling"]);
+
+// 《电力电子技术》第 6 版 · 器件与电网换相
+function sixthLesson(...args){
+ lesson(...args);
+ pages[pages.length-1].sixth=true;
+}
+sixthLesson("power-devices","diode-recovery","2.2.2–2.2.3","反向恢复 · 从电流波形读出 Qrr","二极管电流过零后还会反向流一小段时间。保持峰值不变，拉长尾部看看电荷如何变化。",[
+ "为什么过零还没关断？","PN 结二极管正向导通时储存了少数载流子。换向时先抽走存储电荷，电流出现反向尖峰。图中从第一次过零开始计时，把波形近似成两段直线。",
+ "t_rr = tₐ + t_b　　Qrr = ∫ |i反| dt ≈ I_RM t_rr / 2",
+ "把面积换成电荷","峰值 4 A，前段 20 ns，尾段 30 ns，两块三角形的面积合计 100 nC。若每周期恢复一次，母线为 100 V，频率为 100 kHz，则换流相关的功率量级约为 1 W。",
+ "P估 ≈ U母线 Qrr fₛ",
+ "怎样比较两只管子？","先核对正向电流、换向斜率、结温和恢复终点的定义。数据手册可能用外推或指定比例截尾。上式是换流回路的粗估，不能把它全部算作二极管自身发热，也要避免和开通能量重复计数。"],
+ [["反向峰值","A",1,8,0.5,4],["尾段时间","ns",10,100,5,30]],([i,b])=>{
+ const t=20+b,q=i*t/2;
+ return plot([x=>-i*tri(x,20/t)],["二极管反向电流"],i*.6,"过零至恢复结束 · 0 至 "+t+" ns",-i/2)+output([["恢复时间",t+" ns"],["恢复电荷",f(q)+" nC"],["换流功率估算",f(.01*q,3)+" W"]]);
+},["qrr"],["power-diode","commutation","soft-loss"]);
+
+sixthLesson("ac","rect-overlap","3.2","换相重叠 · 漏感让整流电压少了多少？","三相桥的电流从一相换到另一相需要时间。看每次换相缺掉的电压面积怎样变成平均压降。",[
+ "两相为什么会同时导通？","设三相全控桥直流电流连续且近似恒定，交流侧每相漏感为 Lₛ。换相时新相电流从零升到 I_d，旧相等量下降，两相线电压作用在两只漏感上。",
+ "u新 − u旧 = 2Lₛ di新/dt　　u换相端 = (u新 + u旧)/2",
+ "一个周期有六次换相","相对瞬时换相，少掉的电压为线电压的一半。对一次换相积分得 LₛI_d，一个周期累计六次。U_LL 取线电压有效值，α 从自然换相点算起。",
+ "ΔU_d = 6f LₛI_d = 3ωLₛI_d/π<br>U_d = (3√2/π) U_LL cos α − ΔU_d",
+ "算一次平均值","50 Hz、380 V、α = 30° 时，理想值约 444.4 V。每相 1 mH、20 A 时少 6 V。等效斜率像电阻，但理想漏感不消耗有功功率。这里只考虑相邻两次换相不重叠的情况。"],
+ [["每相漏感","mH",0,3,0.1,1],["直流电流","A",5,80,5,20]],([l,i])=>{
+ const u=3*Math.sqrt(2)*380*cos(pi/6)/pi,drop=.3*l*i;
+ return plot([x=>u-.3*l*80*x,()=>u],["含漏感","理想值"],40,"直流电流 0 至 80 A · 输出平均电压",u-36)+output([["理想电压",f(u,1)+" V"],["换相压降",f(drop,1)+" V"],["输出平均值",f(u-drop,1)+" V"]]);
+},["overlap"],["thyristor","line-inversion","rectifier"]);
+
+sixthLesson("ac","line-inversion","3.5.2–3.5.3","有源逆变 · 逆变角里还剩多少关断时间？","全控桥的直流电流方向不变，直流平均电压变负，功率就能从直流侧送回交流侧。",[
+ "先判断能量从哪里来","沿用整流时的电压、电流参考方向。连续电流下，理想三相全控桥的 U_d 与 cos α 成正比。α 超过 90°，还要有极性合适、能维持正向电流的直流电源，以及能接受功率的交流电网。",
+ "P_d = U_d I_d　　β = 180° − α",
+ "把逆变角分成两段","用 μ 表示换相重叠角，γ 表示换相结束后原晶闸管承受反压的电角度。50 Hz 时，α = 145°、μ = 15°，剩下 20°，约为 1.11 ms。",
+ "γ = β − μ　　t反压 = γ/(360° f)",
+ "继续增大 α 会怎样？","β 变小，若换相又因电压跌落而延长，反压时间可能不足。除器件关断时间外还要预留裕量。这里将 μ 作为给定观测值，若 μ ≥ β，换相已用尽可用角度，不能再按正常逆变计算。"],
+ [["触发角 α","°",100,170,1,145],["重叠角 μ","°",5,35,1,15]],([a,m])=>{
+ const g=180-a-m,end=20+3.5*(a-90),stop=end+3.5*m;
+ return svg(path("M20 66H335",G,8)+path("M"+end+" 66H"+stop,A,8)+(g>0?path("M"+stop+" 66H335",B,8):"")+path("M335 44V87",C)+label(335,33,"180°")+label(end,103,"触发")+label(119,29,"换相重叠 μ",A)+label(234,133,g>0?"剩余反压区间 γ":"反压区间不足",B),151,"逆变角与换相重叠角")+output([["逆变角 β",180-a+"°"],["β − μ",g+"°"],["可用反压时间",g>0?f(g/18,3)+" ms":"不足"]]);
+},["overlap","inv"],["rect-overlap","scr","pwm-grid"]);
+
+sixthLesson("ac-ac","rl-extinction","6.1.1","阻感调压 · 电压过零后还导通多久？","把电源电压和晶闸管电流画在同一时间轴上，找出正向电流的自然过零点。",[
+ "从触发时刻算起","单相反并联晶闸管带串联 RL 负载。设 φ = arctan(ωL/R)，取 α ≥ φ，触发时 i(α) = 0。以下 θ 和 α 在指数里均用弧度，电流按 Uₘ/|Z| 归一化。",
+ "i* = sin(θ−φ) − sin(α−φ) exp[−(θ−α)/tan φ]",
+ "关断看电流","在 π 到 2π 之间找使上式为零的角 β。α = 90°、φ = 45° 时，β ≈ 220.9°，导通约 130.9°。电源过零后，电感释放能量，电流仍沿原方向流动。",
+ "为什么滑块设了范围？","这里只画正向晶闸管的电流。α = φ 时导通 180°。若 α 小于 φ，前一只管可能尚未关断，必须考虑触发脉冲宽度和连续导通，不能直接沿用零初值。"],
+ [["触发角 α","°",75,165,1,90],["阻抗角 φ","°",5,75,1,45]],([a,p])=>{
+ const start=rad(a),phi=rad(p),current=t=>sin(t-phi)-sin(start-phi)*Math.exp(-(t-start)/Math.tan(phi));
+ let lo=pi,hi=2*pi;
+ for(let j=0;j<45;j++){const mid=(lo+hi)/2;if(current(mid)>0)lo=mid;else hi=mid}
+ const beta=lo*180/pi;
+ return plot([wave,x=>x*360<a||x*360>beta?0:current(2*pi*x)],["电源电压","正向管电流"],1.12,"0° 至 360° · 分别归一化")+output([["关断角 β",f(beta,1)+"°"],["导通角",f(beta-a,1)+"°"],["过零后延续",f(beta-180,1)+"°"]]);
+},["rl"],["ac-regulator","ac-triac","thyristor"]);
+
+sixthLesson("ac-ac","matrix-state","6.4","矩阵式变频 · 九个开关有多少种连接？","从 A、B、C 三相输入中给每个输出选一路，看看哪两种连接会得到相同的线电压。",[
+ "把一个输出看成三选一","直接矩阵变换器用九个双向开关把三相电压源接到三个感性负载端。稳态开关组合中，每个输出只接一相，避免输入相间短路，也给输出电流保留通路。",
+ "uₓ = S_XA u_A + S_XB u_B + S_XC u_C　　每行开关量之和为 1",
+ "为什么有 27 种？","三个输出独立选择，共 3³ = 27 种。其中 3 种全接同一输入，输出线电压全为零。6 种恰好各接一相，剩下 18 种只用两相。图中实心点表示选通。",
+ "用一组瞬时值验证","取 A、B、C 为 200、−50、−150 V。初始 X 接 A、Y 接 B，得到 uXY = 250 V。把 Z 也接 A，uXY 不变。这里只比较稳态组合，真实换相还要根据电流方向安排开关顺序。"],
+ ["X","Y","Z"].map((name,k)=>[name+" 相",["A","B","C"].map(input=>name+" ← "+input),k]),state=>{
+ const v=state.map(k=>[200,-50,-150][k]);
+ let s="";
+ for(let j=0;j<3;j++){
+  const x=110+100*j,y=62+52*j;
+  s+=label(x,20,"ABC"[j],A)+path("M"+x+" 32V188",M,1)+label(60,y+5,"XYZ"[j],B)+path("M80 "+y+"H354",M,1)+label(392,y+5,v[j]+" V");
+ }
+ state.forEach((k,j)=>s+=dot(110+100*k,62+52*j,B,7));
+ return svg(s,204,"三相矩阵开关连接")+output([["uXY",v[0]-v[1]+" V"],["uYZ",v[1]-v[2]+" V"],["uZX",v[2]-v[0]+" V"]]);
+},["matrix"],["cycloconverter","ac-indirect","ac-three-phase"]);
+
+sixthLesson("pwm","carrier-sync","7.2.2","同步与异步调制 · 每周期的脉冲会重复吗？","把相邻两个基波周期的 PWM 波形叠在一起，观察脉冲边沿能否对齐。",[
+ "从载波相位看重复性","设正弦参考波频率为 f₁，三角载波频率为 fc，载波比 N = fc/f₁。每过一个基波周期，载波转过 N 圈，整数圈不改变起始相位。",
+ "下一周期起始相位增量 = 360° × (N − ⌊N⌋)",
+ "两种方式各试一次","同步模式保持 N = 15，调节基波频率时载波跟着变。异步模式固定载波 750 Hz，当基波为 60 Hz，N = 12.5，第二个周期的载波起始相位错开 180°，第三个周期又回到原位。",
+ "为什么异步也可能重合？","把基波调回 50 Hz，固定的 750 Hz 载波也刚好走完 15 圈。区分两种策略要看变频时如何跟踪。图中用调制比 0.8 做自然采样，两条波形重合时只看到后一条。"],
+ [["调制方式",["同步 · N 固定","异步 · 载波固定"],1],["基波频率","Hz",30,75,1,60]],([mode,h])=>{
+ const carrier=mode?750:15*h,n=carrier/h,phase=n-Math.floor(n);
+ const pwm=p=>x=>.8*wave(x)>=1-4*Math.abs((n*x+p)%1-.5)?1:-1;
+ return plot([pwm(0),pwm(phase)],["第 1 周期","第 2 周期"])+output([["载波频率",carrier+" Hz"],["载波比",f(n,3)],["相位增量",f(360*phase,1)+"°"]]);
+},[6],["pwm-sampling","pwm-spectrum","spwm"]);
+
+sixthLesson("pwm","deadtime-error","7.2、9.1","死区效应 · 为什么电流反向后误差也反向？","同样的互补 PWM，电流方向不同，死区内桥臂中点会被箝到不同的母线端。",[
+ "死区内谁在续流？","以电流从桥臂中点流向负载为正。两管同时关断时，正电流经下管反并联二极管续流，中点接近负端。负电流经上管反并联二极管续流，中点接近正端。",
+ "ΔD ≈ −sgn(i) t_d/Tₛ　　Δu ≈ U_dc ΔD",
+ "为什么只算一段死区？","每周期一个高电平脉冲，两个开通沿各延后 t_d。正电流时上升沿推迟，下降沿由续流立即完成，负电流时上升沿不变，下降沿推迟。取 300 V、20 kHz、1 µs，单个桥臂平均电压误差分别为 −6 V 和 +6 V。",
+ "过零附近要小心","图中指令占空比为 50%，假设电流在周期内不换向，忽略压降与寄生电容。实际过零附近的续流路径可能发生改变。死区还需满足器件关断与驱动时序，不能为消除误差直接取消。"],
+ [["电流方向",["流向负载","流回桥臂"],0],["死区时间","µs",0.5,3,0.5,1],["开关频率","kHz",10,50,5,20]],([rev,t,h])=>{
+ const d=t*h/1000,err=(rev?1:-1)*d;
+ const pulse=(a,b)=>x=>x>=a&&x<b?1:0;
+ return plot([pulse(.25,.75),pulse(.25+(rev?0:d),.75+(rev?d:0))],["理想中点","实际近似"],.6,"一个开关周期 · 电压按母线归一化",.5)+output([["开关周期",f(1000/h)+" µs"],["实际高电平占比",f(50+100*err)+"%"],["平均电压误差",f(300*err)+" V"]]);
+},["dead"],["commutation","diode-recovery","pwm-current"]);
+
+sixthLesson("soft","tank-bandwidth","8.4","半功率带宽 · 谐振峰有多宽？","把串联谐振电路的电流换算成电阻上的功率，找出功率降到峰值一半的两个频率。",[
+ "先把电流平方","设固定幅值的正弦电压驱动串联 RLC，R 为总串联电阻。谐振角频率 ω₀ = 1/√(LC)，记 x = f/f₀。用谐振点的功率归一化后，只剩频率比和品质因数。",
+ "Q = ω₀L/R　　P/P₀ = 1/[1 + Q²(x−1/x)²]",
+ "求左右两个交点","令 |ωL−1/(ωC)| = R，分别解两个二次方程。两个正根的差是带宽，几何平均值是谐振频率。半功率点的电流仍为峰值的 1/√2。",
+ "f₂ − f₁ = R/(2πL) = f₀/Q　　f₁f₂ = f₀²",
+ "试着把电阻翻倍","取 L = 20 µH，C = 100 nF，R = 4 Ω，f₀ ≈ 112.54 kHz，带宽约 31.83 kHz。把 R 调到 8 Ω，带宽翻倍，绝对峰值功率减半。这条曲线不能直接代替 LLC 的电压增益。"],
+ [["总串联电阻","Ω",1,12,0.5,4]],([r])=>{
+ const w=1/Math.sqrt(20e-6*100e-9),q=w*20e-6/r,h=w/(2000*pi),b=h/q,c=Math.hypot(h,b/2);
+ const power=t=>{const x=.25+1.5*t;return 1/(1+(q*(x-1/x))**2)};
+ return plot([power,()=>.5],["归一化功率","半功率"],.58,"频率从 0.25 f₀ 至 1.75 f₀",.5)+output([["下限 f₁",f(c-b/2)+" kHz"],["上限 f₂",f(c+b/2)+" kHz"],["带宽",f(b)+" kHz"]]);
+},["res",5],["soft-tank","llc-tank","soft-zvs"]);
+
+sixthLesson("soft","zvs-budget","8.3.3","滞后桥臂 · 轻载时还能完成 ZVS 吗？","把换流看成电感向等效电容转移能量的过程，估算桥臂中点能摆过多大的电压。",[
+ "先把模型范围划清","只看移相全桥滞后臂的一段换流。用 Lᵣ 表示参与换流的等效电感，用固定 Cₑ 表示两管输出电容和杂散电容的合计。假定电流方向正确，忽略损耗及外部供能，电压变化量从零起算。",
+ "E_L = LᵣI₀²/2　　E需 = CₑU_dc²/2",
+ "电压最多能摆多少？","理想 LC 第一段四分之一周期内，电压变化量为 I₀√(Lᵣ/Cₑ) sin(ω₀t)。要到达另一端，振幅至少等于母线电压。取 400 V、10 µH、1 nF，临界电流为 4 A。",
+ "I临界 = U_dc √(Cₑ/Lᵣ)　　ω₀ = 1/√(LᵣCₑ)",
+ "还要检查时间","5 A 时理论振幅为 500 V，约 93 ns 到达 400 V，实际节点随后会受箝位。图中的自由振荡曲线只用于找首次交点。能量达到门槛仍需核对死区、非线性电容及开通前的漏源电压。"],
+ [["初始换流电流","A",1,8,0.5,5],["等效电容","nF",0.5,2,0.1,1]],([i,c])=>{
+ const peak=i*100/Math.sqrt(c),end=50*pi*Math.sqrt(c),time=100*Math.sqrt(c)*Math.asin(Math.min(1,400/peak));
+ return plot([x=>peak*sin(pi*x/2),()=>400],["自由摆幅","母线电压"],.55*Math.max(400,peak),"0 至 "+f(end,1)+" ns · 不计箝位",Math.max(400,peak)/2)+output([["临界电流",f(4*Math.sqrt(c))+" A"],["理论振幅",f(peak,1)+" V"],["首次到达",peak>=400?f(time,1)+" ns":"未达到"]]);
+},["zvs",12],["soft-psfb","psfb","soft-zvs"]);
 
 const short={"sync-buck":"同步整流",interleave:"交错并联",flycap:"三电平 Buck","llc-tank":"LLC 谐振",psfb:"移相全桥"};
 function menu(current){
@@ -184,20 +456,21 @@ function menu(current){
 }
 function register(add){
  for(const x of pages){
-  const n=add(x.group,x.id,x.title,x.intro,x.body.join(" ")+" 徐德鸿 现代电力电子学 "+x.chapter);
+  if((x.group==="pwm"||x.group==="soft")&&typeof switchingNotes==="undefined")continue;
+  const n=add(x.group,x.id,x.title,x.intro,x.body.join(" ")+(x.sixth?" 刘进军 王兆安 电力电子技术 第6版 ":" 徐德鸿 现代电力电子学 ")+x.chapter);
   n.modern=x;
  }
 }
 function read(host,n,topic,all){
  const x=n.modern;
- const sources=x.source.map(i=>'<a href="'+refs[i][1]+'" target="_blank" rel="noopener">'+refs[i][0]+' ↗</a>').join("");
+ const sources=x.source.map(i=>refs[i]||reading[i]).map(([name,url])=>'<a href="'+url+'" target="_blank" rel="noopener">'+name+' ↗</a>').join("");
  const copy=x.body.map((s,i)=>i===2||(i===5&&x.body.length===8)?'<div class="formula">'+s+'</div>':i===0||i===3||i===(x.body.length===8?6:5)?'<h2>'+s+'</h2>':'<p>'+s+'</p>');
  const related=x.links.map(k=>all.find(y=>y.id==="note-"+k)).filter(Boolean);
  host.innerHTML='<a class="back" href="#'+topic.id+'">← '+topic.group+'</a><div class="mp-page">'+
- (x.group==="dc"?menu(x.id):"")+'<div class="mp-eyebrow">现代电力电子学　/　§ '+x.chapter+'</div><h1>'+x.title+'</h1><p class="lead">'+x.intro+'</p>'+
+ (x.group==="dc"?menu(x.id):"")+'<div class="mp-eyebrow">' + (x.sixth?'电力电子技术 · 第6版':'现代电力电子学') + '　/　§ '+x.chapter+'</div><h1>'+x.title+'</h1><p class="lead">'+x.intro+'</p>'+
  '<section class="mp-lab"><div class="mp-head"><strong>交互实验</strong><button type="button">恢复默认</button></div><div class="mp-fig"></div><div class="mp-fields"></div></section>'+
  copy.join("")+'<div class="mp-links"><b>关联笔记</b>'+related.map(r=>'<a href="#'+r.id+'">'+r.title+'</a>').join("")+'</div>'+
- '<div class="mp-refs"><b>对照阅读</b><a href="'+book+'" target="_blank" rel="noopener">徐德鸿等《现代电力电子学》 · '+x.chapter+'　目录 ↗</a>'+sources+'</div></div>'+
+ '<div class="mp-refs"><b>对照阅读</b><a href="'+(x.sixth?sixthBook:book)+'" target="_blank" rel="noopener">' + (x.sixth?'刘进军、王兆安《电力电子技术》第6版':'徐德鸿等《现代电力电子学》') + ' · '+x.chapter+'　目录 ↗</a>'+sources+'</div></div>'+
  '<a class="next" href="#'+topic.id+'">返回'+topic.group+' →</a>';
  const lab=host.querySelector(".mp-lab"),fields=lab.querySelector(".mp-fields"),fig=lab.querySelector(".mp-fig");
  let state;

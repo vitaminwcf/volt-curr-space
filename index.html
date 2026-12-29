@@ -933,8 +933,8 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <script src="./wireless.js?v=a11y1"></script>
 <script src="./protocols.js?v=audit1227"></script>
 <script src="./components.js?v=devices4"></script>
-<script src="./switching.js?v=space1"></script>
-<script src="./modern.js?v=audit1228"></script>
+<script src="./switching.js?v=space2"></script>
+<script src="./modern.js?v=study1229"></script>
 <script src="./power-devices.js?v=clean12"></script>
 <script>
 const $ = selector => document.querySelector(selector);
@@ -1364,8 +1364,8 @@ const sections = [
   ["ac-ac","AC-AC 交流变流电路","单相与三相调压、调功及直接与间接变频"],
   ["pwm","脉宽调制技术","PWM 采样、谐波与电流跟踪"],
   ["soft","软开关与谐振","ZVS、ZCS 与谐振换流"],
-  ["methods","电力电子数学方法","傅里叶级数、坐标变换与对称分量"],
-  ["dynamics","变换器建模与控制","小信号模型、PWM 增益与稳定性"],
+  ["methods","电力电子数学方法","傅里叶级数、DFT、坐标变换与对称分量"],
+  ["dynamics","变换器建模与控制","小信号模型、电流环与稳定性"],
   ["wireless","无线充电","六种拓扑对比、互感测量与载波通信"],
   ["protocols","通信协议","交互波形、总线仲裁与 EtherCAT 同步"]
 ];
@@ -1734,10 +1734,10 @@ const wirelessOrder=["coupling","mutual","impedance","topologies","compensation"
 const orderOf=note=>wirelessOrder.indexOf(note.id.slice(5));
 byTopic.get("wireless").notes.sort((a,b)=>orderOf(a)-orderOf(b));
 for(const [id,label,title,intro,body] of dcChapter.pages)addNote("dc",id,title,intro,body);
-if(typeof modernPower!=="undefined")modernPower.register(addNote);
-else {byTopic.delete("methods");byTopic.delete("dynamics")}
 if(typeof switchingNotes!=="undefined")switchingNotes.register(addNote);
 else {byTopic.delete("pwm");byTopic.delete("soft")}
+if(typeof modernPower!=="undefined")modernPower.register(addNote);
+else {byTopic.delete("methods");byTopic.delete("dynamics")}
 const topics=Array.from(byTopic.values());
 const chapters=topics.flatMap(topic=>topic.notes);
 const pidTool={href:"#pid",group:"学习工具",title:"PID Lab",intro:"编辑传递函数，对比闭环阶跃响应",body:"PID 控制器 调参 调节 仿真 比例 积分 微分"};
@@ -1871,7 +1871,7 @@ function readTopic(topic){
   });
 }
 const paths={
-  harmonics:["fourier-lab","pf-thd"],rectifier:["boost-pfc"],vsi:["npc","spwm-filter"],
+  harmonics:["fourier-lab","pf-thd"],rectifier:["rect-overlap","boost-pfc"],vsi:["npc","spwm-filter"],
   ...(typeof componentLab!=="undefined"?componentLab.paths:{}),
   gate:["bootstrap","commutation"],
   bridge:["commutation","feedback"],spwm:["gate","spwm-filter"],svpwm:["spwm","clarke-park","npc","grid-dq"],buck:["commutation","diodes"],
