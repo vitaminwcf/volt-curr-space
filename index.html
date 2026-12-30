@@ -1020,7 +1020,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <script src="./serial.js?v=clean13"></script>
 <script src="./wave.js?v=live2"></script>
 <script src="./power.js?v=audit1227"></script>
-<script src="./dc-chapter.js?v=1"></script>
+<script src="./dc-chapter.js?v=2"></script>
 <script src="./circuits.js?v=dc9"></script>
 <script src="./models.js?v=fsbb2"></script>
 <script src="./studio.js?v=fsbb2"></script>
@@ -1932,7 +1932,7 @@ function readCircuit(note){
   article.innerHTML='<a class="back" href="#notes">← 全部主题</a><h1>'+note.group+'</h1>'+
     circuits.panel(slug)+'<div class="dc-copy"><h2>'+note.title+'</h2>'+note.body+(dcMore[slug]||"")+book+'</div>'+
     (next?'<a class="next" href="#note-'+next[0]+'">下一节 · '+next[1]+' →</a>':'<a class="next" href="#notes">返回全部主题 →</a>');
-  if(typeof modernPower!=="undefined") article.querySelector(".dc-nav").insertAdjacentHTML("afterend",modernPower.menu(slug));
+  if(typeof modernPower!=="undefined"&&dcChapter.direct(slug)) article.querySelector(".dc-nav").insertAdjacentHTML("afterend",modernPower.menu(slug));
   if(slug==="fsbb"){
     const demo=$("#fsbb-template").content.firstElementChild.cloneNode(true);
     article.querySelector(".gallery").after(demo);
