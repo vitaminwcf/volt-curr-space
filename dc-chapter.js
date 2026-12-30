@@ -103,7 +103,7 @@ const dcChapter=(()=>{
     const top=pages.slice(0,2).map(([key,name],i)=>'<a href="#note-'+key+'"'+(i===group?' class="selected"':'')+(id===key?' aria-current="page"':'')+'>'+name+'</a>').join("");
     const row=(label,items)=>'<div class="dc-row"><span>'+label+'</span>'+items.map(item=>link(item,id)).join("")+'</div>';
     return '<nav class="dc-nav" aria-label="直流变流电路分类"><div class="dc-groups">'+top+'</div>'+
-      (group?row("单端",pages.slice(2,4))+row("双端",pages.slice(4,7))+row("整流",pages.slice(7)):
+      (group?row("单端",pages.slice(2,4))+row("双端",pages.slice(4,7)):
         row("原理",base.slice(0,2))+row("斩波",base.slice(2,5))+row("拓展",base.slice(5)))+'</nav>';
   }
   function overview(id){
@@ -149,5 +149,5 @@ const dcChapter=(()=>{
     slider.oninput();
   }
   const ref='<p class="book">对照阅读　<a href="https://www.cmpedu.com/books/book/5606133.htm">刘进军、王兆安《电力电子技术》第 6 版</a>，第 5 章第 5.1、5.2 节。电路图为简化原理图，省略驱动、保护及寄生参数。</p>';
-  return {pages,menu,panel,bind,ref,has:id=>pages.some(p=>p[0]===id)};
+  return {pages,direct,menu,panel,bind,ref,has:id=>pages.some(p=>p[0]===id)};
 })();
