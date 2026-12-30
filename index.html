@@ -1762,6 +1762,24 @@ const invCompare=`<h3>怎样区分两类逆变器？</h3>
 <tr><td>由负载决定</td><td>电流响应</td><td>电压响应</td></tr>
 <tr><td>换流关键</td><td>避免母线短路</td><td>保持电流通路</td></tr>
 </tbody></table></div><p>先看直流侧储能元件怎样连接，再看桥直接切换的是哪一个量。单相、三相描述交流侧相数，SPWM、SVPWM 描述调制方法，属于不同的分类维度。</p>`;
+addNote("inverter","commutation-modes","逆变电路的四种换流方式","电流从一条支路转到另一条支路，原来导通的器件靠什么关断？",
+`<p>以单相全桥为例，一对对角开关导通时，电流沿一条路径流过负载。切换到另一对开关，电流就要从原来的支路转移出去，这个过程叫换流。若负载带电感，支路可以切换，负载电流却不能突变。</p>
+<div class="sv-table"><table><thead><tr><th>换流方式</th><th>关断靠什么？</th><th>典型电路</th></tr></thead><tbody>
+<tr><td>器件换流</td><td>器件自身的关断能力</td><td>IGBT 逆变桥</td></tr>
+<tr><td>电网换流</td><td>交流电网电压</td><td>晶闸管有源逆变桥</td></tr>
+<tr><td>负载换流</td><td>负载提供的换流电压</td><td>并联谐振逆变器</td></tr>
+<tr><td>强迫换流</td><td>附加换流电路</td><td>带辅助换流支路的晶闸管逆变器</td></tr>
+</tbody></table></div>
+<h3>① 器件换流</h3>
+<p>IGBT、功率 MOSFET 等全控型器件可以通过门极信号关断。以<a href="#note-vsi">电压型逆变桥</a>为例，上管关断后，若电流仍从桥臂中点流向负载，死区内就由下管的反并联二极管续流。</p>
+<h3>② 电网换流</h3>
+<p>普通晶闸管一旦导通，撤去门极脉冲也不能让它关断。在三相全控桥有源逆变时，触发下一相晶闸管，电网线电压推动电流由原相转到新相。原管电流降到零后，还要留出足够的反偏时间，使它恢复正向阻断能力。</p>
+<h3>③ 负载换流</h3>
+<p>以晶闸管并联谐振逆变器为例，调节工作频率，使负载呈容性，输出电流基波超前于输出电压。下一对晶闸管触发时，负载电容上的电压还没有反向，正好给原来导通的一对晶闸管施加反压。</p>
+<h3>④ 强迫换流</h3>
+<p>如果电网和负载都不能提供合适的换流电压，可以另加换流支路。例如先给换流电容充电，再触发辅助晶闸管，把电容电压反向加到原管两端，使原管电流降到零并维持反偏。</p>
+<h3>都有电容，怎样区分后两种？</h3>
+<p>看电容接在哪里、什么时候起作用。若它参与负载谐振，利用负载端已有的电压换流，属于负载换流。若专门增设支路，在换流时接入预充电的电容，属于强迫换流。</p>`);
 addNote("inverter","vsi","电压型逆变电路（VSI）","直流侧并联电容，桥臂怎样切换输出电压？",
 `<p>电压型逆变器（Voltage Source Inverter）由低内阻的直流电源供电。母线电容 C<sub>d</sub> 并联在正负母线之间，吸收或释放电荷，使一个开关周期内的直流电压 U<sub>d</sub> 近似不变。</p>
 <figure class="drawing inv-demo"></figure>
@@ -1783,7 +1801,7 @@ addNote("inverter","csi","电流型逆变电路（CSI）","直流侧串联电感
 <div class="formula">u<sub>L</sub> = L<sub>d</sub> di<sub>d</sub>/dt</div>
 <p>若所有通路同时断开，电感会产生很高的电压。电流型桥常通过换流重叠保持电流连续，具体时序取决于器件与换流电路。可返回<a href="#note-vsi">电压型逆变电路</a>对照两种零状态。</p>`+invCompare);
 {
- const rank=["note-vsi","note-csi","note-bridge","note-spwm","note-svpwm"];
+ const rank=["note-commutation-modes","note-vsi","note-csi","note-bridge","note-spwm","note-svpwm"];
  byTopic.get("inverter").notes.sort((a,b)=>rank.indexOf(a.id)-rank.indexOf(b.id));
 }
 
@@ -1970,6 +1988,7 @@ const paths={
   harmonics:["fourier-lab","pf-thd"],rectifier:["rect-overlap","boost-pfc"],vsi:["npc","spwm-filter"],
   ...(typeof componentLab!=="undefined"?componentLab.paths:{}),
   gate:["bootstrap","commutation"],
+  "commutation-modes":["bridge","csi"],
   bridge:["commutation","feedback"],spwm:["gate","spwm-filter"],svpwm:["spwm","clarke-park","npc","grid-dq"],buck:["commutation","diodes"],
   fsbb:["commutation","bootstrap"],energy:["buffer"],"cc-cv":["buffer","feedback"],
   bootstrap:["gate","fsbb"],commutation:["gate","buffer"],buffer:["energy","cc-cv"],
