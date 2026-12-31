@@ -1988,10 +1988,10 @@ const paths={
   harmonics:["fourier-lab","pf-thd"],rectifier:["rect-overlap","boost-pfc"],vsi:["npc","spwm-filter"],
   ...(typeof componentLab!=="undefined"?componentLab.paths:{}),
   gate:["bootstrap","commutation"],
-  "commutation-modes":["bridge","csi"],
+  "commutation-modes":["bridge","csi","commutation"],
   bridge:["commutation","feedback"],spwm:["gate","spwm-filter"],svpwm:["spwm","clarke-park","npc","grid-dq"],buck:["commutation","diodes"],
   fsbb:["commutation","bootstrap"],energy:["buffer"],"cc-cv":["buffer","feedback"],
-  bootstrap:["gate","fsbb"],commutation:["gate","buffer"],buffer:["energy","cc-cv"],
+  bootstrap:["gate","fsbb"],commutation:["gate","buffer","commutation-modes"],buffer:["energy","cc-cv"],
   coupling:["topologies","bridge"],mutual:["topologies","tuning","inductor"],impedance:["carrier"],
   topologies:["lcc","tuning","impedance"],compensation:["topologies","tuning"],lcc:["topologies","mutual","bridge"],tuning:["topologies","mutual","lcc"],
   feedback:["buck","cc-cv"],carrier:["impedance"]
