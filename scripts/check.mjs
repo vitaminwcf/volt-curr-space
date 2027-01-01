@@ -148,7 +148,10 @@ function checkReachability() {
     const found = links(results).includes(hash);
     if (reachable.has(hash)) {
       counts.linked++;
-      if (!found) console.warn("Title search missed:", hash);
+      if (!found) {
+        console.error("Title search missed:", hash, note.title);
+        failed = true;
+      }
       continue;
     }
     const kind = found ? "searchOnly" : "directOnly";
